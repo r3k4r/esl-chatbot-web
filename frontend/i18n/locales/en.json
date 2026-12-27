@@ -4,7 +4,9 @@
     "howItWorks": "How It Works",
     "dashboard": "Dashboard",
     "pricing": "Pricing",
-    "getStarted": "Get Started",
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "signUpFree": "Sign up free",
     "sites": "Tutelage websites",
     "goToDashboard": "Dashboard"
   },
@@ -15,7 +17,6 @@
     "titleAccent": "smarter",
     "titleTrail": " with AI.",
     "subtitle": "AI-powered conversations, voice practice, and intelligent progress tracking — all in one platform built for serious learners.",
-    "ctaPrimary": "Get Started",
     "ctaSecondary": "Watch a demo",
     "checks": [
       "Free to start",
@@ -149,7 +150,6 @@
     "titleLead": "Ready to transform ",
     "titleTrail": "your English learning?",
     "subtitle": "Your AI tutor, your voice lab, your progress — all in one place. Start your first session in under a minute.",
-    "ctaPrimary": "Get Started Free",
     "ctaSecondary": "Watch the demo",
     "badgeNoCount": "Join our learners"
   },

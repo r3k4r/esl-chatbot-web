@@ -17,12 +17,15 @@
       </AppText>
 
       <div class="mt-9 flex items-center justify-center gap-3 flex-wrap">
-        <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="56" radius="12" class-list="gap-2 px-6 text-[15px] w-full sm:w-auto">
-          <span>{{ signedIn ? t('nav.goToDashboard') : t('finalCta.ctaPrimary') }}</span>
-          <Icon icon="lucide:arrow-right" width="14" class="rtl:rotate-180" />
+        <AppButton :to="signedIn ? '/dashboard' : '/signin'" variant="brand" size="56" radius="12" class-list="gap-2 px-6 text-[15px] w-full sm:w-auto">
+          <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.logIn') }}</span>
+          <Icon icon="lucide:arrow-right" width="16" class="rtl:rotate-180" />
         </AppButton>
-        <AppButton variant="dark-ghost" @click="demoOpen = true" size="56" radius="12" class-list="gap-2 px-6 text-[15px] w-full sm:w-auto">
-          <Icon icon="lucide:play" width="12" class="rtl:rotate-180" />
+        <AppButton v-if="!signedIn" to="/signup" variant="dark-ghost" size="56" radius="12" class-list="px-6 text-[15px] w-full border-neutral-50/30 text-neutral-50 sm:w-auto">
+          {{ t('nav.signUpFree') }}
+        </AppButton>
+        <AppButton variant="dark-ghost" @click="demoOpen = true" size="56" radius="12" class-list="gap-2 px-5 text-[15px] w-full border-transparent bg-transparent sm:w-auto">
+          <Icon icon="lucide:play" width="16" class="rtl:rotate-180" />
           <span>{{ t('finalCta.ctaSecondary') }}</span>
         </AppButton>
       </div>
