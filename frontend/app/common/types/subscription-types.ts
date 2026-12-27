@@ -14,7 +14,8 @@ export interface PlanMeta {
   features: string[]
   sessionsPerDay: number
   msgsPerSession: number
-  model: string
+  /** One plain line on what the AI tutor is like: students don't know model names. */
+  tutor: string
 }
 
 export const PLAN_META: Record<PlanId, PlanMeta> = {
@@ -22,28 +23,28 @@ export const PLAN_META: Record<PlanId, PlanMeta> = {
     id: 'FREE',
     name: 'Free',
     color: 'var(--text-muted)',
-    features: ['3 sessions/day', '20 msgs/session', 'Gemini Flash-Lite', 'Basic vocabulary SRS'],
+    features: ['3 chats a day', '20 messages a day', 'AI tutor for chat and voice calls', 'Smart flashcards for your words', 'Progress tracking'],
     sessionsPerDay: 3,
     msgsPerSession: 20,
-    model: 'Gemini 2.5 Flash-Lite',
+    tutor: 'AI tutor',
   },
   GOLD: {
     id: 'GOLD',
     name: 'Gold',
     color: '#f59e0b',
-    features: ['15 sessions/day', '100 msgs/session', 'Gemini Flash', 'Full vocabulary SRS', 'Progress analytics'],
+    features: ['15 chats a day', '100 messages in each chat', 'Smart flashcards for your words', 'Progress tracking'],
     sessionsPerDay: 15,
     msgsPerSession: 100,
-    model: 'Gemini 2.5 Flash',
+    tutor: 'A smarter AI tutor',
   },
   PREMIUM: {
     id: 'PREMIUM',
     name: 'Premium',
     color: 'var(--color-brand-primary)',
-    features: ['50 sessions/day', '150 msgs/session', 'GPT-5 mini', 'Full vocabulary SRS', 'Advanced analytics', 'Priority voice TTS'],
+    features: ['50 chats a day', '150 messages in each chat', 'Smart flashcards for your words', 'Progress tracking', 'Higher-quality American voice'],
     sessionsPerDay: 50,
     msgsPerSession: 150,
-    model: 'GPT-5 mini',
+    tutor: 'Our smartest AI tutor',
   },
 }
 

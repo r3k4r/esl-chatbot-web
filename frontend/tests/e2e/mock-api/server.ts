@@ -1,5 +1,5 @@
 import { createServer, type Server } from 'node:http'
-import { personaFromToken } from '../../fixtures/api'
+import { personaFromToken, SSR_DOWN } from '../../fixtures/api'
 import { match } from './routes'
 
 export const MOCK_API_PORT = Number(process.env.E2E_API_PORT ?? 4010)
@@ -35,14 +35,16 @@ export function startMockApi(port = MOCK_API_PORT): Promise<Server> {
     const path = url.pathname.replace(/^\/api\/v1/, '')
     const method = req.method ?? 'GET'
     const found = match(method, path)
-    const reply = found
+    const fromBrowser = Boolean(req.headers['user-agent']?.includes('Mozilla'))
+    const reply = !fromBrowser && req.headers.authorization?.endsWith(SSR_DOWN)
+      ? { status: 429, body: { success: false, message: 'Too many requests' } }
+      : found
       ? found.handler({ method, path, params: found.params, query: url.searchParams, body, persona: personaFromToken(req.headers.authorization) })
       : { status: 501, body: { success: false, message: `Mock API has no route for ${method} ${path}` } }
     if (!found) console.warn(`[mock-api] unhandled ${method} ${path}`)
     // E2E_LOG_API=1 prints every call; "ssr" = made by the Nuxt server, "browser" = by the page.
     if (process.env.E2E_LOG_API) {
-      const from = req.headers['user-agent']?.includes('Mozilla') ? 'browser' : 'ssr'
-      console.log(`[mock-api] ${from} ${method} ${path} → ${reply.status}`)
+      console.log(`[mock-api] ${fromBrowser ? 'browser' : 'ssr'} ${method} ${path} → ${reply.status}`)
     }
 
     res.writeHead(reply.status, { ...CORS, 'Content-Type': 'application/json' })

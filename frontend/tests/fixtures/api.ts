@@ -39,8 +39,10 @@ export const USERS: Record<Persona, User> = {
 
 export const tokenFor = (p: Persona) => `e2e-${p}`
 export const refreshFor = (p: Persona) => `e2e-refresh-${p}`
+/** On the end of an access token: the mock API answers 429 to the Nuxt server, but not to the browser. */
+export const SSR_DOWN = '.ssr-down'
 export const personaFromToken = (token?: string | null): Persona | null => {
-  const p = token?.replace(/^Bearer\s+/i, '').replace(/^e2e-/, '')
+  const p = token?.replace(/^Bearer\s+/i, '').replace(/^e2e-/, '').replace(SSR_DOWN, '')
   return p && p in USERS ? (p as Persona) : null
 }
 

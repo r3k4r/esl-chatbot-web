@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useAuthStore } from '~~/stores/auth'
+
 useHead({
   bodyAttrs: { class: 'overflow-x-hidden' },
 })
 
 const route = useRoute()
+const auth = useAuthStore()
 
 // The user's own choice, remembered across visits (a cookie, so SSR renders it right).
 const pinnedCollapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false })
@@ -21,7 +24,7 @@ watch(
 // The dashboard guide: once for a new account, and again from "Take the tour" (?tour=1).
 const { startIfDue } = useDashboardGuide()
 onMounted(() => {
-  watch(() => route.fullPath, () => startIfDue(route.path, route.query), { immediate: true })
+  watch(() => [route.fullPath, auth.isCheckedUser], () => startIfDue(route.path, route.query), { immediate: true })
 })
 
 function toggle() {
@@ -31,7 +34,10 @@ function toggle() {
 </script>
 
 <template>
-  <div class="flex h-dvh overflow-hidden bg-surface-page">
+  <!-- Role unknown (the server didn't answer): no menu and no page, so nobody sees another role's screen -->
+  <LayoutsDashboardSessionCheck v-if="!auth.isCheckedUser" />
+
+  <div v-else class="flex h-dvh overflow-hidden bg-surface-page">
     <LayoutsDashboardSidebar
       :collapsed="collapsed"
       :mobile-open="mobileOpen"

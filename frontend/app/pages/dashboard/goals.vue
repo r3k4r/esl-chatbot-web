@@ -11,10 +11,14 @@ const {
   activeGoals, completedGoals, filterStatus, filterType,
 } = useGoals()
 
-const streak = ref(0)
-const totalStudyMinutes = ref(0)
-const totalSessions = ref(0)
-const totalWords = ref(0)
+// What the badges are worked out from.
+const stats = reactive({ currentStreak: 0, longestStreak: 0, studyMinutes: 0, sessions: 0, words: 0, completedGoals: 0 })
+const statsLoading = ref(true)
+// The list only holds the filtered goals, so count completed ones while no filter is on;
+// otherwise choosing "Active" would take the goal badge away.
+watch(completedGoals, (done) => {
+  if (!filterStatus.value && !filterType.value) stats.completedGoals = done.length
+})
 
 async function fetchMetrics() {
   const [m, s, v] = await Promise.all([
@@ -23,11 +27,13 @@ async function fetchMetrics() {
     useHttp<any>({ method: 'GET', url: '/vocabulary?limit=1', requireAuth: true, showToast: false }),
   ])
   if (m.success && m.data?.data) {
-    streak.value = m.data.data.currentStreak ?? 0
-    totalStudyMinutes.value = m.data.data.totalStudyTimeMinutes ?? 0
+    stats.currentStreak = m.data.data.currentStreak ?? 0
+    stats.longestStreak = m.data.data.longestStreak ?? 0
+    stats.studyMinutes = m.data.data.totalStudyTimeMinutes ?? 0
   }
-  if (s.success) totalSessions.value = (s.data as any)?.meta?.total ?? 0
-  if (v.success) totalWords.value = (v.data as any)?.meta?.total ?? 0
+  if (s.success) stats.sessions = (s.data as any)?.meta?.total ?? 0
+  if (v.success) stats.words = (v.data as any)?.meta?.total ?? 0
+  statsLoading.value = false
 }
 
 onMounted(() => Promise.all([fetchGoals(), fetchMetrics()]))
@@ -89,6 +95,9 @@ const emptyMessage = computed(() =>
       </div>
       <AppButton variant="primary" size="38" radius="8" icon="Add" :icon-config="{ color: 'white' }" text="New goal" @click="openCreate" />
     </div>
+
+    <!-- Badges first: they are what keeps people coming back -->
+    <PagesDashboardGoalsAchievementGrid :stats="stats" :loading="statsLoading" />
 
     <!-- Stats strip -->
     <div class="grid grid-cols-3 gap-4 animate-card-enter" style="--delay:60ms">
@@ -176,13 +185,6 @@ const emptyMessage = computed(() =>
         </UiEmptyContent>
       </UiEmpty>
     </template>
-
-    <!-- Achievements -->
-    <PagesDashboardGoalsAchievementGrid
-      :goals="goals" :streak="streak"
-      :total-study-minutes="totalStudyMinutes"
-      :total-sessions="totalSessions" :total-words="totalWords"
-    />
 
   </div>
 

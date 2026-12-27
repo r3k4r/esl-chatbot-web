@@ -171,7 +171,7 @@ onMounted(load)
 </script>
 
 <template>
-  <!-- Column flex so the tabs card can grow to the bottom of the screen (flex-1 below). -->
+  <!-- Column flex so the tabs card can grow to the bottom of the screen. -->
   <div class="flex h-full flex-col overflow-y-auto page-padding">
 
     <!-- Back + header -->
@@ -331,8 +331,8 @@ onMounted(load)
         </div>
       </div>
 
-      <!-- Tabs card -->
-      <div class="dash-card flex-1 overflow-hidden animate-card-enter" style="--delay:120ms">
+      <!-- Tabs card: grows to fill the page but never shrinks (flex-1 did, and cut long tabs off) -->
+      <div class="dash-card flex-[1_0_auto] overflow-hidden animate-card-enter" style="--delay:120ms">
         <div class="flex overflow-x-auto" style="border-bottom:1px solid var(--border-inner)">
           <button v-for="tab in visibleTabs" :key="tab.key"
             class="flex items-center gap-1.5 px-5 py-3.5 text-[13px] font-semibold font-poppins transition-colors relative shrink-0 cursor-pointer"

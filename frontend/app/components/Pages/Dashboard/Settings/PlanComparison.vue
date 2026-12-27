@@ -1,12 +1,13 @@
 <script setup lang="ts">
-// The three plans side by side, so the difference is clear before choosing.
+// The three plans side by side, so the difference is clear before choosing. Flashcards and progress
+// reports are the same on every plan; the Premium voice is only for the American accent.
 const rows = [
   { label: 'Chats a day', free: '3', gold: '15', premium: '50' },
   { label: 'Messages a chat', free: '20', gold: '100', premium: '150' },
-  { label: 'AI model', free: 'Lite', gold: 'Flash', premium: 'GPT-5' },
-  { label: 'Voice replies', free: '–', gold: 'Azure', premium: 'HD' },
-  { label: 'Vocabulary review', free: 'Basic', gold: 'Full', premium: 'Full' },
-  { label: 'Progress analytics', free: 'Basic', gold: 'Full', premium: 'Full' },
+  { label: 'AI tutor', free: 'Standard', gold: 'Smarter', premium: 'Smartest' },
+  { label: 'Voice replies', free: 'Standard', gold: 'Standard', premium: 'Higher quality (US)' },
+  { label: 'Smart flashcards', free: 'Yes', gold: 'Yes', premium: 'Yes' },
+  { label: 'Progress reports', free: 'Yes', gold: 'Yes', premium: 'Yes' },
 ]
 </script>
 

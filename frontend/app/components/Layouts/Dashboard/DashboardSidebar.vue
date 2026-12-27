@@ -37,10 +37,6 @@ const primaryNav = computed<DashboardNavItem[]>(() => {
       { id: 'revenue', label: 'Revenue', icon: 'MoneyRecive', path: '/dashboard/revenue' },
     ]
     : []
-  // Billing is a personal-subscription page — irrelevant for staff.
-  const billing: DashboardNavItem[] = isStaff.value
-    ? []
-    : [{ id: 'billing', label: 'Billing', icon: 'Wallet2', path: '/dashboard/billing' }]
   // Learner features — hidden for staff.
   const learnerNav: DashboardNavItem[] = isStaff.value
     ? []
@@ -55,9 +51,14 @@ const primaryNav = computed<DashboardNavItem[]>(() => {
     ...adminOnly,
     { id: 'classes', label: 'Classes', icon: 'BookSaved', path: '/dashboard/classes' },
     ...learnerNav,
-    ...billing,
   ]
 })
+
+// Pinned to the bottom, apart from the learning links. Billing is a personal-subscription
+// page — irrelevant for staff.
+const accountNav = computed<DashboardNavItem[]>(() => isStaff.value
+  ? []
+  : [{ id: 'billing', label: 'Billing', icon: 'Wallet2', path: '/dashboard/billing' }])
 
 function isActive(path: string) {
   if (path === '/dashboard') return route.path === '/dashboard'
@@ -136,8 +137,12 @@ function onRailClick() {
           <AppIconsax name="ArrowRight" color="var(--color-brand-primary)" :size="16" />
         </AppText>
       </AppLink>
-
     </div>
+
+    <nav v-if="accountNav.length" aria-label="Your plan" class="shrink-0 border-t border-border-inner p-3">
+      <LayoutsDashboardSidebarItem v-for="item in accountNav" :key="item.id" :data-guide="`nav-${item.id}`" :to="item.path" :label="item.label"
+        :icon="item.icon" :active="isActive(item.path)" :collapsed="collapsed" />
+    </nav>
   </aside>
 </template>
 

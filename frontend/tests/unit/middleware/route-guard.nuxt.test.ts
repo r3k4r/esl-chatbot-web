@@ -54,6 +54,17 @@ describe('global route guard', () => {
     expect(await run({ requiresAuth: true, requiresAdmin: true }, 'ADMIN')).toBeUndefined()
   })
 
+  it('sends nobody to /signin while the server gives no answer about them', async () => {
+    const store = useAuthStore()
+    const fetchUser = vi.spyOn(store, 'fetchUser').mockResolvedValue() // leaves isCheckedUser false
+    for (const meta of [{ requiresAuth: true }, { requiresAuth: true, requiresAdmin: true }, { requiresAuth: true, learnerOnly: true }]) {
+      const result = await (guard as unknown as (to: RouteLocationNormalized, from: RouteLocationNormalized) => unknown)(route(meta), route())
+      expect(result).toBeUndefined()
+    }
+    expect(fetchUser).toHaveBeenCalledTimes(3) // asked again on every navigation
+    fetchUser.mockRestore()
+  })
+
   it('resolves the user once before deciding', async () => {
     const store = useAuthStore()
     const fetchUser = vi.spyOn(store, 'fetchUser').mockImplementation(async () => {

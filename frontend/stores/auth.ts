@@ -18,6 +18,7 @@ interface AuthState {
   /** ISO-8601, from the backend. Drives the proactive refresh in plugins/auth-session.client.ts. */
   accessTokenExpiresAt: string | null;
   refreshTokenExpiresAt: string | null;
+  /** We know whether someone is signed in. False with tokens = the server hasn't answered yet. */
   isCheckedUser: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -148,17 +149,16 @@ export const useAuthStore = defineStore("useAuthStore", {
         showToast: false,
       }));
 
-      this.isCheckedUser = true;
       const user = res.success ? res.data?.data : null;
       if (user) {
-        this.setUserFromResponse(user);
+        this.setUserFromResponse(user); // also marks the user as checked
       } else if (res.status === 401 || res.status === 403 || res.status === 404) {
         // Rejected (expired session, deactivated, deleted): sign out locally.
         await this._clearSession(app);
       } else {
-        // No answer (offline / 5xx): the session may well be fine — don't destroy it.
-        this.user = null;
-        this.isAuthenticated = false;
+        // No answer (offline / 429 / 5xx): the session may well be fine. Keep the tokens and
+        // whatever was known before; if nothing was, `isCheckedUser` stays false ("we don't
+        // know yet"), so nobody is redirected and useSessionCheck asks again.
       }
     },
 

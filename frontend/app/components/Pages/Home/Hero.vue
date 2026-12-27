@@ -23,7 +23,8 @@
         }" />
     </div>
 
-    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36">
+    <!-- Short laptop screens: less room above, so the whole chat preview shows at 100% zoom -->
+    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36 [@media(min-width:1200px)_and_(max-height:760px)]:pt-24">
       <div class="grid lg:grid-cols-12 gap-14 items-center">
         <div class="lg:col-span-7 text-center lg:text-start">
           <div
@@ -50,14 +51,19 @@
           </AppText>
 
           <div class="mt-9 flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
-            <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="52" radius="12"
-              class-list="text-[14px] gap-2 px-5 w-full sm:w-auto">
-              <span>{{ signedIn ? t('nav.goToDashboard') : t('hero.ctaPrimary') }}</span>
-              <Icon icon="lucide:arrow-right" width="14" class="rtl:rotate-180" />
+            <!-- Most visitors already have an account: Log in leads, sign-up is the clear second -->
+            <AppButton :to="signedIn ? '/dashboard' : '/signin'" variant="brand" size="52" radius="12"
+              class-list="text-[15px] gap-2 px-6 w-full sm:w-auto">
+              <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.logIn') }}</span>
+              <Icon icon="lucide:arrow-right" width="16" class="rtl:rotate-180" />
+            </AppButton>
+            <AppButton v-if="!signedIn" to="/signup" variant="dark-ghost" size="52" radius="12"
+              class-list="text-[15px] px-5 w-full border-neutral-50/30 text-neutral-50 sm:w-auto">
+              {{ t('nav.signUpFree') }}
             </AppButton>
             <AppButton variant="dark-ghost" @click="demoOpen = true" size="52" radius="12"
-              class-list="text-[14px] gap-2 px-5 w-full sm:w-auto">
-              <Icon icon="lucide:play" width="14" class="rtl:rotate-180" />
+              class-list="text-[15px] gap-2 px-4 w-full border-transparent bg-transparent sm:w-auto">
+              <Icon icon="lucide:play" width="16" class="rtl:rotate-180" />
               <span>{{ t('hero.ctaSecondary') }}</span>
             </AppButton>
           </div>

@@ -31,15 +31,22 @@
                 <!-- From 1200px: below that, it lives in the menu so the links keep their room -->
                 <SiteSwitcher class="me-3 hidden lg:flex" />
                 <LayoutsNavbarLanguageSwitcher />
-                <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="38" class-list="px-3.5 text-[14px] gap-1.5">
-                    <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.getStarted') }}</span>
+                <AppButton v-if="!signedIn" to="/signup" variant="dark-ghost" size="38" class-list="px-3.5 text-[14px]">
+                    {{ t('nav.signUp') }}
+                </AppButton>
+                <AppButton :to="signedIn ? '/dashboard' : '/signin'" variant="brand" size="38" class-list="px-3.5 text-[14px] gap-1.5">
+                    <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.logIn') }}</span>
                     <Icon icon="lucide:arrow-right" width="16" class="rtl:rotate-180" />
                 </AppButton>
             </div>
 
             <div class="md-lg:hidden flex items-center gap-2">
-                <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="38" class-list="px-3 sm:px-3.5 text-[14px] gap-1.5">
-                    <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.getStarted') }}</span>
+                <!-- Below 446px there is no room for both: sign-up is in the menu and right under the headline -->
+                <AppButton v-if="!signedIn" to="/signup" variant="dark-ghost" size="38" class-list="hidden sm:flex px-3.5 text-[14px]">
+                    {{ t('nav.signUp') }}
+                </AppButton>
+                <AppButton :to="signedIn ? '/dashboard' : '/signin'" variant="brand" size="38" class-list="px-3 sm:px-3.5 text-[14px] gap-1.5">
+                    <span>{{ signedIn ? t('nav.goToDashboard') : t('nav.logIn') }}</span>
                     <Icon icon="lucide:arrow-right" width="16" class="rtl:rotate-180" />
                 </AppButton>
                 <LayoutsNavbarMenu :nav-items="navLinks" :active-link="activeLink" @select="handleLinkClick" />

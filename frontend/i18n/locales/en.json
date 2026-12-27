@@ -4,7 +4,9 @@
     "howItWorks": "How It Works",
     "dashboard": "Dashboard",
     "pricing": "Pricing",
-    "getStarted": "Get Started",
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "signUpFree": "Sign up free",
     "sites": "Tutelage websites",
     "goToDashboard": "Dashboard"
   },
@@ -15,7 +17,6 @@
     "titleAccent": "smarter",
     "titleTrail": " with AI.",
     "subtitle": "AI-powered conversations, voice practice, and intelligent progress tracking — all in one platform built for serious learners.",
-    "ctaPrimary": "Get Started",
     "ctaSecondary": "Watch a demo",
     "checks": [
       "Free to start",
@@ -43,8 +44,8 @@
         "description": "Real-time speaking with live pronunciation feedback and natural back-and-forth dialogue."
       },
       "vocab": {
-        "title": "Vocabulary SRS",
-        "description": "A spaced repetition system that schedules reviews so new words actually stick long-term."
+        "title": "Smart flashcards",
+        "description": "Each new word comes back for review just before you would forget it, so it stays with you."
       },
       "pronunciation": {
         "title": "Pronunciation Score",
@@ -109,24 +110,24 @@
         "description": "Try the core experience and see how Tutelage fits into your routine.",
         "cta": "Start Free",
         "features": [
-          "3 sessions/day",
-          "20 msgs/session",
-          "Gemini Flash-Lite AI",
-          "Basic vocabulary SRS",
+          "3 chats a day",
+          "20 messages a day",
+          "AI tutor for chat and voice calls",
+          "Smart flashcards for your words",
           "Progress tracking"
         ]
       },
       "gold": {
         "name": "Gold",
         "price": "25,000 IQD",
-        "description": "Serious learners who want more sessions, smarter AI, and full analytics.",
+        "description": "Serious learners who want more chats and a smarter AI tutor.",
         "cta": "Get Gold",
         "features": [
-          "15 sessions/day",
-          "100 msgs/session",
-          "Gemini 2.5 Flash AI",
-          "Full vocabulary SRS",
-          "Progress analytics"
+          "15 chats a day",
+          "100 messages in each chat",
+          "A smarter AI tutor",
+          "Smart flashcards for your words",
+          "Progress tracking"
         ]
       },
       "premium": {
@@ -135,11 +136,12 @@
         "description": "Everything you need to go all-in on the full Tutelage experience.",
         "cta": "Get Premium",
         "features": [
-          "50 sessions/day",
-          "150 msgs/session",
-          "GPT-5 mini AI",
-          "Priority voice TTS",
-          "Advanced analytics"
+          "50 chats a day",
+          "150 messages in each chat",
+          "Our smartest AI tutor",
+          "Smart flashcards for your words",
+          "Higher-quality American voice",
+          "Progress tracking"
         ]
       }
     }
@@ -149,7 +151,6 @@
     "titleLead": "Ready to transform ",
     "titleTrail": "your English learning?",
     "subtitle": "Your AI tutor, your voice lab, your progress — all in one place. Start your first session in under a minute.",
-    "ctaPrimary": "Get Started Free",
     "ctaSecondary": "Watch the demo",
     "badgeNoCount": "Join our learners"
   },

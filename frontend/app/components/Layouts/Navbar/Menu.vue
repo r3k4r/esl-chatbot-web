@@ -13,6 +13,8 @@ const emit = defineEmits<{
 }>()
 
 const route = useRoute()
+const { t } = useLocale()
+const signedIn = useSignedIn() // signed-in visitors already have the dashboard button in the bar
 
 const isOpen = ref(false)
 const topOffset = ref(64)
@@ -131,8 +133,13 @@ onUnmounted(() => {
                 </ul>
               </nav>
 
+              <div v-if="!signedIn" class="mt-6 grid gap-3 sm:grid-cols-2">
+                <AppButton to="/signin" variant="brand" size="48" radius="12" class-list="text-[15px]" @click="closeMenu">{{ t('nav.logIn') }}</AppButton>
+                <AppButton to="/signup" variant="dark-ghost" size="48" radius="12" class-list="text-[15px]" @click="closeMenu">{{ t('nav.signUpFree') }}</AppButton>
+              </div>
+
               <div class="mt-6 flex items-center justify-between gap-4 border-t border-neutral-50/10 pt-6">
-                <LayoutsNavbarLanguageSwitcher />
+                <LayoutsNavbarLanguageSwitcher align="start" />
                 <SiteSwitcher />
               </div>
             </div>
