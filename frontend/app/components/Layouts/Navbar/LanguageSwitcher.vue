@@ -2,7 +2,9 @@
 import { Icon } from '@iconify/vue'
 
 // `light` is for light backgrounds (auth pages); the default suits the dark navbar.
-const props = withDefaults(defineProps<{ tone?: 'dark' | 'light' }>(), { tone: 'dark' })
+// `align` is the side of the button the list lines up with: `start` where the button itself
+// sits at the start of the row (the phone menu), or the list would open off the screen.
+const props = withDefaults(defineProps<{ tone?: 'dark' | 'light'; align?: 'start' | 'end' }>(), { tone: 'dark', align: 'end' })
 
 const { locale, locales, setLocale } = useLocale()
 
@@ -65,7 +67,8 @@ function onOutside(e: PointerEvent) {
     <!-- Dropdown -->
     <Transition name="lang-drop">
       <div v-if="open" role="listbox" aria-label="Language selection"
-        class="absolute inset-e-0 top-[calc(100%+8px)] z-200 min-w-37 overflow-hidden rounded-xl border border-neutral-50/10 bg-brand-ink/90 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.04)_inset] backdrop-blur-xl">
+        class="absolute top-[calc(100%+8px)] z-200 min-w-37 overflow-hidden rounded-xl border border-neutral-50/10 bg-brand-ink/90 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.04)_inset] backdrop-blur-xl"
+        :class="props.align === 'start' ? 'inset-s-0' : 'inset-e-0'">
         <div class="p-1.5 flex flex-col gap-0.5">
           <button v-for="item in locales" :key="item.code" type="button" role="option"
             :aria-selected="locale === item.code" :lang="(item as { language?: string }).language ?? item.code"
