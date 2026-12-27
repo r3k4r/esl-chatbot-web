@@ -231,6 +231,7 @@ const { success, data, message } = await useHttp<User>({
 - **Store:** Pinia store at [stores/auth.ts](../stores/auth.ts). Exposes state (`user`, `accessToken`, `refreshToken`, `isAuthenticated`, `isLoading`, `isCheckedUser`, `isTokenRefreshed`), getters (`getAccessToken`, `getRefreshToken`, `getUser`, `getIsAuthenticated`, `getIsLoading`), and actions (`signIn`, `signUp`, `googleAuth`, `forgotPassword`, `resetPassword`, `fetchUser`, `refreshTokens`, `signOut`).
 - **Tokens:** access token in memory + `localStorage` + cookie; refresh handled silently by `useHttp` via `refreshTokens()`.
 - **Route guarding:** [app/middleware/middleware.global.ts](app/middleware/middleware.global.ts) calls `fetchUser()` once per session and reads `to.meta.requiresAuth` / `to.meta.guestOnly` / `to.meta.requiresAdmin`. Unauthenticated users on protected routes → `/signin`. Authenticated users on guest-only routes → `/dashboard`. **Admin-only pages set `requiresAdmin: true` in `definePageMeta` — non-admins are bounced to `/dashboard`** (currently `dashboard/users/*`).
+- **No answer is not signed out:** when `/auth/me` gets 429 / 5xx / nothing, `fetchUser` keeps the tokens and leaves `isCheckedUser` false ("unknown"). The guard then redirects nobody, the dashboard layout shows only `Layouts/Dashboard/SessionCheck` (no menu, no page, because the role is unknown), and `useSessionCheck().recheck()` asks again from the browser and re-runs the guard's rules. Only a real 401/403/404 signs out.
 - **Landing:** `/` is the public marketing page. `/dashboard` is the authenticated home.
 
 ### Roles & Permissions (read before gating any UI)
@@ -296,7 +297,7 @@ Add new public values under `runtimeConfig.public` and consume via `useRuntimeCo
 The authenticated dashboard uses a **fixed sidebar + scrollable body** pattern:
 
 - **Layout:** [app/layouts/dashboard.vue](app/layouts/dashboard.vue) — `flex h-dvh overflow-hidden`. Manages `collapsed` (desktop collapse) and `mobileOpen` (mobile overlay) state and passes them to the sidebar.
-- **Sidebar:** [app/components/Layouts/Dashboard/DashboardSidebar.vue](app/components/Layouts/Dashboard/DashboardSidebar.vue) — on desktop: inline collapsible (`w-58` ↔ `w-17`) via `collapsed` prop + `@toggle` emit. On mobile (`< md`): fixed full-height overlay (`z-50`, `translate-x-full` when closed) driven by `mobileOpen` prop + `@close-mobile` emit. A dark backdrop is rendered behind it. Closes automatically on route change. No Account section — profile/settings are accessed via the user avatar popup.
+- **Sidebar:** [app/components/Layouts/Dashboard/DashboardSidebar.vue](app/components/Layouts/Dashboard/DashboardSidebar.vue) — on desktop: inline collapsible (`w-58` ↔ `w-17`) via `collapsed` prop + `@toggle` emit. On mobile (`< md`): fixed full-height overlay (`z-50`, `translate-x-full` when closed) driven by `mobileOpen` prop + `@close-mobile` emit. A dark backdrop is rendered behind it. Closes automatically on route change. Billing (students only) is pinned to the bottom, apart from the learning links. No Account section — profile/settings are accessed via the user avatar popup.
 - **Header:** [app/components/Layouts/Dashboard/DashboardHeader.vue](app/components/Layouts/Dashboard/DashboardHeader.vue) — sticky breadcrumb + global search + theme + notifications + avatar (no CTA button). On mobile shows a burger icon that emits `open-sidebar`. User avatar is `<BlockUserAvatar />`.
 - **Command palette / search:** [app/components/Layouts/Dashboard/CommandPalette.vue](app/components/Layouts/Dashboard/CommandPalette.vue) — the header search bar (`⌘K`). Debounced (250ms, min 2 chars) call to `useGlobalSearch` → `GET /search`, rendering role-scoped result groups (Users/Classes/Vocabulary/Goals/Sessions) plus a static role-filtered Navigation quick-jump. Backend enforces role scoping; the palette just renders + routes (users→`/dashboard/users/:id`, classes→`/dashboard/classes/:id`, the rest→their page). `Enter` opens the first result.
 - **User Avatar:** [app/components/Block/UserAvatar.vue](app/components/Block/UserAvatar.vue) — shadcn `DropdownMenu` showing user name, email, plan badge, then Profile / Settings links and a destructive Sign out item. Reads from `useAuthStore().getUser`.
@@ -431,7 +432,8 @@ components/Pages/Dashboard/
 │  └─ DeckList.vue
 ├─ Goals/
 │  ├─ GoalCard.vue
-│  └─ AchievementGrid.vue
+│  ├─ AchievementGrid.vue    # "Your badges", first on the page: how many are earned, the closest one, every medal (rules in lib/achievements.ts)
+│  └─ AchievementBadge.vue   # One medal: full colour when earned, a progress ring in its own colour until then
 └─ Lessons/
    ├─ CategoryFilter.vue
    └─ LessonCard.vue
@@ -477,6 +479,7 @@ Types are split by domain — never define them inline in a composable:
 | `useClassStudentPage` | [useClassStudentPage.ts](app/composables/useClassStudentPage.ts) | Student progress page: loads the student detail + class name (breadcrumbs), `assignWord`, `assignGoal`; 403/404 → back to the class People tab |
 | `useTaskPage` | [useTaskPage.ts](app/composables/useTaskPage.ts) | Task page state: loads class + task, `canManage` (class tutor/admin, not archived) / `isStudent` / `studentCount`, `toggleClosed`, `toggleComments`, `remove`, breadcrumb titles (`useBreadcrumbs().setTitleFor` names the class crumb) |
 | `useTaskComments` | [useTaskComments.ts](app/composables/useTaskComments.ts) | Class comments for one task: `comments`, `post`, `edit`, `remove`, plus `canComment` / `canEdit(c)` / `canDelete(c)`. **Rules (backend enforces them too):** every class member reads every comment; students write only while `task.commentsEnabled`; only the author edits; author or class tutor/admin deletes; nothing new in an archived class |
+| `useSessionCheck` | [useSessionCheck.ts](app/composables/useSessionCheck.ts) | `checking`, `failed`, `recheck`: for a session the server didn't answer about (see Auth Flow) |
 | `useGoals` | [useGoals.ts](app/composables/useGoals.ts) | Goals page data |
 | `useProfile` / `useProfilePage` | [useProfilePage.ts](app/composables/useProfilePage.ts) | `useProfile` = the raw `/users/me` API (no toasts); `useProfilePage` = the profile page: `form` (from the profile, `NONE` sentinels for unset selects), `editing`, `startEdit` / `cancel`, `pickAvatar` (5 MB check, preview), `save` (photo → account → learner profile, stops on the first failure, one toast; staff skip the learner part) |
 | `useTheme` | [useTheme.ts](app/composables/useTheme.ts) | Device-only theme: the header toggle's choice in localStorage, otherwise the system's light/dark setting (followed live). Never saved on the account. The pre-paint script in `nuxt.config.ts` applies the same rule |

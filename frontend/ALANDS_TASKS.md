@@ -8,6 +8,31 @@ When Aland adds a new backend API, he notes it here so Rekar knows what to wire 
 
 ---
 
+### ✅ Owner feedback, part two: 8 frontend tasks (2026-12-27, Aland via Claude)
+Branch `claude/owner-feedback-part-two`. Frontend only, no backend change, no `generate:types`.
+
+- **#4** Long announcements (and every other class tab) scroll to the end: `2b1bccd`
+- **#16** The phone menu's language list opens on screen: `286844e`
+- **#5** "How it works" and the hero fit laptops at 100% zoom: `66c5276`
+- **#9** A refresh while the server gives no answer no longer signs people out: `5b04c23`
+- **#1** Log in first, sign-up second on the landing page: `92e1090`
+- **#6** Plan features in plain words (no model names, SRS or TTS): `e0fac2b`
+- **#14** Badges at the top of Goals, new design: `c6f981c`
+- **#15** Billing pinned to the bottom of the menu: `f5aa115`
+
+**Still open:**
+- Kurdish strings changed in `ku.json` (`nav`, `features.items.vocab`, `pricing.plans`) need a native check.
+- The Goals feature page still shows the old Goals and menu screenshots. Retake with
+  `node scripts/capture-feature-shots.cjs` (needs the dev app + API), then check the tour `boxes`.
+- The billing table says Free has no voice replies ("–") and Basic flashcards / reports, while the API docs
+  give Free voice replies too. Decide which is right.
+- 13 tests were already failing before this work because the screens changed and the tests didn't
+  (e2e: account, classes, dashboard-roles, learner, landing navigation; unit: `variant-maps`, and
+  `setUserFromResponse` in the auth store). `tests/e2e/specs/zz-tmp-debug.spec.ts` is a leftover that
+  writes to a Windows path and can go.
+
+---
+
 ### 🔴 Responsive + UX overhaul — TOP PRIORITY (opened 2026-07-31 by Aland)
 The app is feature-complete but **not usable on a phone**, and several settings are effectively
 undiscoverable. Beta users are on prod right now, so this is the highest-value remaining frontend
