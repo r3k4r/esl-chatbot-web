@@ -7,12 +7,21 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const authStore = useAuthStore();
 
     if (!authStore.isCheckedUser) {
+        // The server got no answer about this user. Hydrate the page exactly as it was sent;
+        // plugins/auth-session.client.ts asks again right after and re-runs these rules.
+        if (import.meta.client && nuxtApp.isHydrating && nuxtApp.payload.serverRendered) return;
+
         try {
             await authStore.fetchUser();
         } catch {
             // fetchUser handles its own failures; never block navigation on it.
         }
     }
+
+    // Still unknown (429, 5xx, offline): not the same as signed out, so don't send them to
+    // sign in. The dashboard layout shows no page and no menu until the user is known, and
+    // every rule below runs then (see useSessionCheck).
+    if (!authStore.isCheckedUser) return;
 
     return nuxtApp.runWithContext(() => {
         const isAuthenticated = authStore.getIsAuthenticated;

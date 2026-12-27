@@ -36,6 +36,7 @@ function claims(token: string | null): { iat: number; exp: number } | null {
 export default defineNuxtPlugin((nuxtApp) => {
   const auth = useAuthStore()
   const router = useRouter()
+  const { recheck } = useSessionCheck()
   let timer: ReturnType<typeof setTimeout> | undefined
   let lastRefreshAt = 0
 
@@ -86,6 +87,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     () => [auth.isAuthenticated, auth.accessToken, auth.refreshToken, auth.accessTokenExpiresAt],
     () => schedule(),
   )
+
+  // The server couldn't find out who this is: ask again from the browser, once hydration is over
+  // (the route middleware leaves the page alone until then).
+  onNuxtReady(() => { if (!auth.isCheckedUser) recheck() })
 
   nuxtApp.hook('app:mounted', () => {
     // SSR may have refreshed the tokens; make the browser's copy match, then plan ahead.

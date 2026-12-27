@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test'
-import { USERS, tokenFor, refreshFor, type Persona } from '../../fixtures/api'
+import { USERS, tokenFor, refreshFor, SSR_DOWN, type Persona } from '../../fixtures/api'
 
 export { expect }
 export type { Persona }
@@ -15,8 +15,11 @@ export interface ApiOverride {
 }
 
 interface Fixtures {
-  /** Signs in as a fixture account by planting the tokens SSR and the client both read. */
-  loginAs: (persona: Persona) => Promise<void>
+  /**
+   * Signs in as a fixture account by planting the tokens SSR and the client both read.
+   * `ssrDown`: the API gives the Nuxt server no answer (429) but answers the browser.
+   */
+  loginAs: (persona: Persona, opts?: { ssrDown?: boolean }) => Promise<void>
   /** Overrides one mock-API route for this test only (browser requests; SSR still hits the mock). */
   mockApi: (method: string, path: string, reply: ApiOverride) => Promise<void>
   /** Uncaught page errors collected during the test; asserted empty automatically. */
@@ -25,16 +28,17 @@ interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   loginAs: async ({ page, context, baseURL }, use) => {
-    await use(async (persona) => {
+    await use(async (persona, { ssrDown = false } = {}) => {
       const url = baseURL!
+      const access = tokenFor(persona) + (ssrDown ? SSR_DOWN : '')
       await context.addCookies([
-        { name: 'accessToken', value: tokenFor(persona), url },
+        { name: 'accessToken', value: access, url },
         { name: 'refreshToken', value: refreshFor(persona), url },
       ])
       await page.addInitScript(([a, r]) => {
         localStorage.setItem('accessToken', a)
         localStorage.setItem('refreshToken', r)
-      }, [tokenFor(persona), refreshFor(persona)] as const)
+      }, [access, refreshFor(persona)] as const)
     })
   },
 

@@ -222,7 +222,50 @@ describe('auth store', () => {
       await store.fetchUser()
 
       expect(store.getIsAuthenticated).toBe(false)
+      expect(store.isCheckedUser).toBe(false) // unknown, not signed out
       expect(localStorage.getItem('refreshToken')).toBe('ref-1')
+    })
+
+    it.each([429, 500, 503])('leaves the user unknown on a %i, then finds them on the next try', async (status) => {
+      localStorage.setItem('accessToken', 'acc-1')
+      localStorage.setItem('refreshToken', 'ref-1')
+      let down = true
+      mockFetch({ ...cookieRoutes, 'GET /auth/me': () => (down ? fail(status, 'busy') : ok(sampleUser())) }, base())
+      const store = useAuthStore()
+
+      await store.fetchUser()
+      expect(store.isCheckedUser).toBe(false)
+      expect(store.getAccessToken).toBe('acc-1')
+
+      down = false
+      await store.fetchUser()
+      expect(store.isCheckedUser).toBe(true)
+      expect(store.getIsAuthenticated).toBe(true)
+    })
+
+    it('keeps a known user when a later check gets no answer', async () => {
+      localStorage.setItem('accessToken', 'acc-1')
+      const store = useAuthStore()
+      store.setUserFromResponse(sampleUser() as never)
+      mockFetch({ ...cookieRoutes, 'GET /auth/me': fail(503, 'busy') }, base())
+
+      await store.fetchUser()
+
+      expect(store.getIsAuthenticated).toBe(true)
+      expect(store.getUser.username).toBe('student_ali')
+    })
+
+    it.each([403, 404])('signs out on a %i', async (status) => {
+      localStorage.setItem('accessToken', 'acc-1')
+      localStorage.setItem('refreshToken', 'ref-1')
+      mockFetch({ ...cookieRoutes, 'GET /auth/me': fail(status, 'no') }, base())
+      const store = useAuthStore()
+
+      await store.fetchUser()
+
+      expect(store.isCheckedUser).toBe(true)
+      expect(store.getIsAuthenticated).toBe(false)
+      expect(localStorage.getItem('refreshToken')).toBeNull()
     })
   })
 
