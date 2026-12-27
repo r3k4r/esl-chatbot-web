@@ -23,7 +23,8 @@
         }" />
     </div>
 
-    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36">
+    <!-- Short laptop screens: less room above, so the whole chat preview shows at 100% zoom -->
+    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36 [@media(min-width:1200px)_and_(max-height:760px)]:pt-24">
       <div class="grid lg:grid-cols-12 gap-14 items-center">
         <div class="lg:col-span-7 text-center lg:text-start">
           <div
