@@ -3,10 +3,10 @@
 const rows = [
   { label: 'Chats a day', free: '3', gold: '15', premium: '50' },
   { label: 'Messages a chat', free: '20', gold: '100', premium: '150' },
-  { label: 'AI model', free: 'Lite', gold: 'Flash', premium: 'GPT-5' },
-  { label: 'Voice replies', free: '–', gold: 'Azure', premium: 'HD' },
-  { label: 'Vocabulary review', free: 'Basic', gold: 'Full', premium: 'Full' },
-  { label: 'Progress analytics', free: 'Basic', gold: 'Full', premium: 'Full' },
+  { label: 'AI tutor', free: 'Standard', gold: 'Smarter', premium: 'Smartest' },
+  { label: 'Voice replies', free: '–', gold: 'Standard', premium: 'Higher quality' },
+  { label: 'Smart flashcards', free: 'Basic', gold: 'Full', premium: 'Full' },
+  { label: 'Progress reports', free: 'Basic', gold: 'Full', premium: 'Full' },
 ]
 </script>
 

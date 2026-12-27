@@ -458,7 +458,7 @@ const planBadgeStyle = computed(() => {
                 <div v-if="selectedPlan === p" class="size-2 rounded-full" style="background:var(--color-brand-primary)" />
               </div>
             </div>
-            <AppText size="13" :style="`color:var(--text-muted)`">{{ PLAN_META[p].model }}</AppText>
+            <AppText size="13" :style="`color:var(--text-muted)`">{{ PLAN_META[p].tutor }}</AppText>
             <ul class="space-y-1 mt-1">
               <li v-for="f in PLAN_META[p].features.slice(0, 3)" :key="f" class="flex items-center gap-1.5">
                 <AppIconsax

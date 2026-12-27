@@ -60,7 +60,7 @@ function submit() {
           <div>
             <UiDialogTitle class="text-[16px] font-semibold leading-snug" style="color:var(--text-heading)">Assign a word</UiDialogTitle>
             <UiDialogDescription class="text-[13px] mt-0.5" style="color:var(--text-muted)">
-              Added to <strong style="color:var(--text-body)">{{ studentName }}</strong>'s vocabulary for SRS review.
+              Added to <strong style="color:var(--text-body)">{{ studentName }}</strong>'s smart flashcards to review.
             </UiDialogDescription>
           </div>
         </div>

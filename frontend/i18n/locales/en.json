@@ -44,8 +44,8 @@
         "description": "Real-time speaking with live pronunciation feedback and natural back-and-forth dialogue."
       },
       "vocab": {
-        "title": "Vocabulary SRS",
-        "description": "A spaced repetition system that schedules reviews so new words actually stick long-term."
+        "title": "Smart flashcards",
+        "description": "Each new word comes back for review just before you would forget it, so it stays with you."
       },
       "pronunciation": {
         "title": "Pronunciation Score",
@@ -110,10 +110,10 @@
         "description": "Try the core experience and see how Tutelage fits into your routine.",
         "cta": "Start Free",
         "features": [
-          "3 sessions/day",
-          "20 msgs/session",
-          "Gemini Flash-Lite AI",
-          "Basic vocabulary SRS",
+          "3 chats a day",
+          "20 messages a day",
+          "AI tutor for chat and voice calls",
+          "Smart flashcards for your words",
           "Progress tracking"
         ]
       },
@@ -123,11 +123,12 @@
         "description": "Serious learners who want more sessions, smarter AI, and full analytics.",
         "cta": "Get Gold",
         "features": [
-          "15 sessions/day",
-          "100 msgs/session",
-          "Gemini 2.5 Flash AI",
-          "Full vocabulary SRS",
-          "Progress analytics"
+          "15 chats a day",
+          "100 messages in each chat",
+          "A smarter AI tutor",
+          "Smart flashcards for your words",
+          "Word-by-word pronunciation scores",
+          "Full progress reports"
         ]
       },
       "premium": {
@@ -136,11 +137,13 @@
         "description": "Everything you need to go all-in on the full Tutelage experience.",
         "cta": "Get Premium",
         "features": [
-          "50 sessions/day",
-          "150 msgs/session",
-          "GPT-5 mini AI",
-          "Priority voice TTS",
-          "Advanced analytics"
+          "50 chats a day",
+          "150 messages in each chat",
+          "Our smartest AI tutor",
+          "Smart flashcards for your words",
+          "Word-by-word pronunciation scores",
+          "Higher-quality tutor voice",
+          "Full progress reports"
         ]
       }
     }
