@@ -24,8 +24,8 @@ Branch `claude/owner-feedback-part-two`. Frontend only, no backend change, no `g
 - Kurdish strings changed in `ku.json` (`nav`, `features.items.vocab`, `pricing.plans`) need a native check.
 - The Goals feature page still shows the old Goals and menu screenshots. Retake with
   `node scripts/capture-feature-shots.cjs` (needs the dev app + API), then check the tour `boxes`.
-- The billing table says Free has no voice replies ("–") and Basic flashcards / reports, while the API docs
-  give Free voice replies too. Decide which is right.
+- "Word-by-word pronunciation scores" on the Gold and Premium cards depends on Azure, reported failing in
+  production recently. Confirm it works, or take the line off.
 - 13 tests were already failing before this work because the screens changed and the tests didn't
   (e2e: account, classes, dashboard-roles, learner, landing navigation; unit: `variant-maps`, and
   `setUserFromResponse` in the auth store). `tests/e2e/specs/zz-tmp-debug.spec.ts` is a leftover that

@@ -120,7 +120,7 @@
       "gold": {
         "name": "Gold",
         "price": "25,000 IQD",
-        "description": "Serious learners who want more sessions, smarter AI, and full analytics.",
+        "description": "Serious learners who want more chats and a smarter AI tutor.",
         "cta": "Get Gold",
         "features": [
           "15 chats a day",
@@ -128,7 +128,7 @@
           "A smarter AI tutor",
           "Smart flashcards for your words",
           "Word-by-word pronunciation scores",
-          "Full progress reports"
+          "Progress tracking"
         ]
       },
       "premium": {
@@ -142,8 +142,8 @@
           "Our smartest AI tutor",
           "Smart flashcards for your words",
           "Word-by-word pronunciation scores",
-          "Higher-quality tutor voice",
-          "Full progress reports"
+          "Higher-quality American voice",
+          "Progress tracking"
         ]
       }
     }
