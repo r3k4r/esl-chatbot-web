@@ -8,6 +8,19 @@ When Aland adds a new backend API, he notes it here so Rekar knows what to wire 
 
 ---
 
+### ✅ Owner feedback, part two (merged 2026-12-28)
+Aland and Rekar both did these points. Rekar's version is the one in use: "Get Started" on the landing page, the
+503 page with "Try again" when the server doesn't answer, the medals at the top of Goals, Billing at the bottom of
+the menu, the plan texts, the phone language list and the class tab scrolling. Aland's copies were removed.
+
+**Still open:**
+- Kurdish texts need a native check.
+- The Goals feature page still shows the old Goals and menu screenshots. Retake with
+  `node scripts/capture-feature-shots.cjs` (needs the dev app + API), then check the tour `boxes`.
+- Recorded voice messages have no pronunciation scores; only Voice Lab calls do (Gold and Premium).
+
+---
+
 ### 🔴 Responsive + UX overhaul — TOP PRIORITY (opened 2026-07-31 by Aland)
 The app is feature-complete but **not usable on a phone**, and several settings are effectively
 undiscoverable. Beta users are on prod right now, so this is the highest-value remaining frontend

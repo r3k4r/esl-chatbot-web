@@ -1168,7 +1168,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (5 registrations per hour per IP) */
+                /** @description Rate limit exceeded (60 registrations per hour per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1258,7 +1258,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (10 attempts per 15 minutes per IP) */
+                /** @description Rate limit exceeded (10 failed attempts per 15 minutes per account, 100 per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1378,7 +1378,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (20 requests per 15 minutes per IP) */
+                /** @description Rate limit exceeded (100 failed sign-ins per 15 minutes per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1542,7 +1542,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Rate limit exceeded (30 requests per 15 minutes per IP). `Retry-After` header holds the wait in seconds. */
+                /** @description Rate limit exceeded (30 requests per 15 minutes per user). `Retry-After` header holds the wait in seconds. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1668,7 +1668,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (5 requests per hour per IP) */
+                /** @description Rate limit exceeded (5 requests per hour per email, 60 per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1764,7 +1764,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (10 attempts per 15 minutes per IP) */
+                /** @description Rate limit exceeded (10 failed attempts per 15 minutes per email, 100 per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1867,7 +1867,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (10 attempts per 15 minutes per IP) */
+                /** @description Rate limit exceeded (10 failed attempts per 15 minutes per email, 100 per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1942,7 +1942,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (5 requests per hour per IP) */
+                /** @description Rate limit exceeded (5 requests per hour per email, 60 per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -2014,7 +2014,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Rate limit exceeded (60 checks per minute per IP) */
+                /** @description Rate limit exceeded (300 checks per minute per address) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -4825,11 +4825,8 @@ export interface paths {
          *     (same evaluation pipeline as text messages), synthesises TTS audio, and returns
          *     everything in one response.
          *
-         *     **STT routing by plan:**
-         *     - Dev + FREE → Deepgram Nova-3 (`DEEPGRAM_API_KEY`)
-         *     - GOLD + PREMIUM → Azure Speech + Pronunciation Assessment (`AZURE_SPEECH_KEY`)
-         *       - GOLD: accuracy + fluency + completeness
-         *       - PREMIUM: + prosody score
+         *     **STT:** Deepgram Nova-3 on every plan (`DEEPGRAM_API_KEY`). `pronunciation` is `null` here:
+         *     pronunciation scores come from Voice Lab live calls (GOLD + PREMIUM) only.
          *
          *     **TTS routing by plan:**
          *     - Dev → Edge TTS (no key)
@@ -4839,7 +4836,7 @@ export interface paths {
          *     **Accepted audio formats:**
          *     - `audio/webm` — Chrome, Edge, Firefox (default MediaRecorder output)
          *     - `audio/ogg` — Firefox alternative
-         *     - `audio/mp4` — Safari (AAC codec; no pronunciation assessment — falls back to Deepgram)
+         *     - `audio/mp4` — Safari (AAC codec)
          *     - `audio/mpeg` — MP3
          *     - `audio/wav` — WAV
          *
