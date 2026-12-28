@@ -2,8 +2,8 @@
 import type { ClassStudentDetail } from '~/common/types/class-types'
 import { daysAgo, formatMinutes, isInactive } from '~/lib/progress'
 
-// Side column: how much and how recently they practise, their vocabulary deck, and the
-// learning goals they set for themselves.
+// Side column: how much and how recently they practise, their vocabulary deck, and
+// why they are learning (from their profile).
 const props = defineProps<{ student: ClassStudentDetail }>()
 
 const p = computed(() => props.student.practice)
@@ -49,7 +49,7 @@ const topics = computed(() => (Array.isArray(profile.value?.topicsOfInterest) ? 
     </section>
 
     <section v-if="profile" aria-labelledby="student-profile" class="dash-card p-5">
-      <AppText id="student-profile" size="16" weight="semibold">Learning goals</AppText>
+      <AppText id="student-profile" size="16" weight="semibold">About their learning</AppText>
       <AppText v-if="profile.learningPurpose" size="14" color="neutral-600" class-list="mt-2 leading-6">{{ profile.learningPurpose }}</AppText>
       <AppText v-if="profile.weeklyGoalMinutes" size="14" color="neutral-400" class-list="mt-2">
         Wants to practise {{ formatMinutes(profile.weeklyGoalMinutes) }} a week
@@ -58,7 +58,7 @@ const topics = computed(() => (Array.isArray(profile.value?.topicsOfInterest) ? 
         <UiBadge v-for="t in topics" :key="t" class="rounded-md border-0 bg-surface-raised text-[13px] font-medium text-text-body">{{ t }}</UiBadge>
       </div>
       <AppText v-if="!profile.learningPurpose && !topics.length" size="14" color="neutral-400" class-list="mt-2">
-        They haven't set any goals yet.
+        They haven't said why they are learning yet.
       </AppText>
     </section>
   </div>

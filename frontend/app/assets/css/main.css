@@ -322,6 +322,19 @@
 		@apply px-4 md:px-16 xl:px-32.75 2xl:px-53;
 	}
 
+	/* Soft section colour for icons and the tile behind them; set `--hue` (common/data/section-hues.ts). */
+	.hue-icon {
+		color: oklch(0.63 0.14 var(--hue));
+	}
+
+	.dark .hue-icon {
+		color: oklch(0.76 0.1 var(--hue));
+	}
+
+	.hue-tile {
+		background: color-mix(in oklab, oklch(0.7 0.14 var(--hue)) 13%, var(--surface-card));
+	}
+
 	/* Round icon button in the dashboard header (theme, notifications), as in portal-iq:
 	   a thin outlined circle. Only these header buttons are round. */
 	.header-circle-btn {
@@ -332,6 +345,14 @@
 		@apply px-4 md:px-16 lg:px-61.75 xl:px-57.25 2xl:px-120;
 	}
 }
+/* Landing page only: one "design pixel". 1px on screens at least 945px tall (and below 1024px
+   wide, where nothing is scaled); down to 0.66px on short laptop screens, so headings, spacing
+   and the pinned "How it works" fit at 100% zoom. Use as calc(52 * var(--fit)). */
+:root { --fit: 1px; }
+@media (min-width: 64rem) {
+  :root { --fit: clamp(0.66px, 0.10583vh, 1px); }
+}
+
 html, body, #__nuxt {
   height: 100%;
 }

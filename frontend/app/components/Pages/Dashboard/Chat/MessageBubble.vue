@@ -142,6 +142,16 @@ onBeforeUnmount(stopAudio)
       </AppText>
     </div>
 
+    <!-- The words this turn put in the learner's flashcards -->
+    <AppLink v-if="message.newWords?.length" to="/dashboard/vocab"
+      class="mt-2 ms-10 flex items-start gap-2 underline-offset-4 hover:underline">
+      <AppIconsax name="Book1" color="var(--color-brand-primary)" :size="18" class="mt-0.5 shrink-0" />
+      <AppText size="14" color="neutral-400" class-list="min-w-0 break-words">
+        {{ message.newWords.length }} {{ message.newWords.length === 1 ? 'word' : 'words' }} added to your flashcards:
+        <span class="font-medium text-text-heading">{{ message.newWords.join(', ') }}</span>
+      </AppText>
+    </AppLink>
+
     <AppText v-if="message.time" size="12" color="neutral-400" :class-list="['mt-1.5', message.who === 'ai' && 'ms-10'].filter(Boolean).join(' ')">
       {{ message.time }}
     </AppText>

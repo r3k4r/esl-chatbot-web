@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LearnerRecentChat } from '~/common/types/dashboard-overview-types'
+import { SECTION_HUES } from '~/common/data/section-hues'
 import { daysAgo } from '~/lib/progress'
 
 // The learner's latest chats; each reopens in the chat page.
@@ -16,7 +17,8 @@ defineProps<{ chats: LearnerRecentChat[] }>()
     <ul v-if="chats.length" class="mt-3 divide-y divide-border-inner">
       <li v-for="c in chats" :key="c.id">
         <AppLink :to="`/dashboard/chat?session=${c.id}`" class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-surface-raised">
-          <AppIconsax :name="c.mode === 'VOICE' ? 'Microphone2' : 'MessageText'" :size="18" color="var(--color-text-subtle)" />
+          <AppIconsax :name="c.mode === 'VOICE' ? 'Microphone2' : 'MessageText'" type="bold" :size="20" class="hue-icon shrink-0"
+            :style="`--hue:${c.mode === 'VOICE' ? SECTION_HUES.voice : SECTION_HUES.chat}`" />
           <div class="min-w-0 flex-1">
             <AppText size="14" weight="medium" class-list="truncate">{{ c.title || c.topic || 'Free conversation' }}</AppText>
             <AppText size="13" color="neutral-400">{{ daysAgo(c.startedAt) }} · {{ c.messageCount }} message{{ c.messageCount === 1 ? '' : 's' }}</AppText>

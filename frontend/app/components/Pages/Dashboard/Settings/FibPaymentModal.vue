@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { toast } from 'vue-sonner'
-import type { InitiateFibResult, FibStatusResult } from '~/common/types/subscription-types'
+import type { InitiateFibResult, FibStatusResult, IntervalMonths } from '~/common/types/subscription-types'
 import type { SvgBasedIconName } from '~~/app/common/types/iconsax-types'
 
 const props = defineProps<{
   open: boolean
   payment: InitiateFibResult | null
   plan: 'GOLD' | 'PREMIUM'
-  intervalMonths: number
+  intervalMonths: IntervalMonths
   amountIQD: number
 }>()
 
@@ -17,6 +16,7 @@ const emit = defineEmits<{
 }>()
 
 const { getFibStatus } = useSubscription()
+const { t, dir, htmlLang, number, money, dateTime, planName, intervalShort, notify } = useBillingText()
 
 // ─── Polling ──────────────────────────────────────────────────────────────────
 
@@ -51,12 +51,12 @@ function startPolling() {
 
     if (s === 'ACTIVE' || s === 'TRIAL') {
       stopPolling()
-      toast.success('Payment confirmed! Your plan is now active.')
+      notify.success(t('toast.confirmed'))
       emit('activated')
     }
     if (s === 'CANCELLED' || s === 'REJECTED') {
       stopPolling()
-      toast.error('Payment was cancelled or rejected.')
+      notify.error(t('toast.rejected'))
     }
   }, 5000)
 }
@@ -88,13 +88,13 @@ onUnmounted(stopPolling)
 const statusConfig = computed<{ label: string; color: string; bg: string; icon: SvgBasedIconName }>(() => {
   switch (status.value) {
     case 'ACTIVE':
-    case 'TRIAL':  return { label: 'Payment confirmed!',  color: 'var(--status-active-text)',   bg: 'var(--status-active-bg)',   icon: 'TickCircle'  }
+    case 'TRIAL':  return { label: t('dialog.confirmed'), color: 'var(--status-active-text)',   bg: 'var(--status-active-bg)',   icon: 'TickCircle'  }
     case 'REJECTED':
-    case 'CANCELLED': return { label: 'Payment cancelled', color: 'var(--status-expired-text)',  bg: 'var(--status-expired-bg)',  icon: 'CloseCircle' }
+    case 'CANCELLED': return { label: t('dialog.cancelled'), color: 'var(--status-expired-text)',  bg: 'var(--status-expired-bg)',  icon: 'CloseCircle' }
     default:
       return pollTimedOut.value
-        ? { label: 'Still not confirmed', color: 'var(--text-muted)', bg: 'var(--surface-raised)', icon: 'Clock' }
-        : { label: 'Waiting for payment…', color: 'var(--text-muted)', bg: 'var(--surface-raised)', icon: 'Clock' }
+        ? { label: t('dialog.notConfirmed'), color: 'var(--text-muted)', bg: 'var(--surface-raised)', icon: 'Clock' }
+        : { label: t('dialog.waiting'), color: 'var(--text-muted)', bg: 'var(--surface-raised)', icon: 'Clock' }
   }
 })
 
@@ -102,19 +102,10 @@ const isPending = computed(() => status.value === 'DRAFT' || status.value === 'T
 const isSuccess = computed(() => status.value === 'ACTIVE' || status.value === 'TRIAL')
 const isFailed  = computed(() => status.value === 'CANCELLED' || status.value === 'REJECTED')
 
-function fmtExpiry(iso: string) {
-  const d = new Date(iso)
-  return `Valid until ${d.toLocaleDateString('en-IQ', { month: 'short', day: 'numeric' })} at ${d.toLocaleTimeString('en-IQ', { hour: '2-digit', minute: '2-digit' })}`
-}
-
-function fmtIQD(n: number) {
-  return n.toLocaleString('en-IQ') + ' IQD'
-}
-
 function copyCode() {
   if (!props.payment?.readableCode) return
   useCopyToClipboard(props.payment.readableCode)
-  toast.success('Code copied!')
+  notify.success(t('dialog.copied'))
 }
 
 // The FIB app link is an EXTERNAL url/deep link. Binding it to `:to` handed it to
@@ -131,18 +122,23 @@ function openAppLink() {
 
 <template>
   <UiDialog :open="open" @update:open="emit('update:open', $event)">
-    <UiDialogContent class="p-0 gap-0 overflow-hidden max-w-sm" :style="`background:var(--surface-card)`">
+    <!-- Teleported out of the page, so it carries its own language and direction -->
+    <UiDialogContent
+      :dir="dir" :lang="htmlLang"
+      class="p-0 gap-0 overflow-hidden max-w-sm rtl:[&>[data-slot=dialog-close]]:right-auto rtl:[&>[data-slot=dialog-close]]:left-4"
+      :style="`background:var(--surface-card)`"
+    >
 
       <!-- Header -->
-      <UiDialogHeader class="p-6 pb-5" style="border-bottom:1px solid var(--border-inner)">
+      <UiDialogHeader class="p-6 pb-5 text-start sm:text-start" style="border-bottom:1px solid var(--border-inner)">
         <div class="flex items-center gap-3">
           <div class="size-10 rounded-xl flex items-center justify-center shrink-0" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)">
             <AppIconsax name="Wallet2" color="var(--color-brand-primary)" :size="18" />
           </div>
           <div>
-            <UiDialogTitle class="text-[16px] font-semibold" :style="`color:var(--text-heading)`">FIB Payment</UiDialogTitle>
-            <UiDialogDescription class="text-[12px] mt-0.5" :style="`color:var(--text-muted)`">
-              {{ plan }} · {{ intervalMonths }}mo · {{ fmtIQD(amountIQD) }}
+            <UiDialogTitle class="text-[16px] font-semibold" :style="`color:var(--text-heading)`">{{ t('dialog.title') }}</UiDialogTitle>
+            <UiDialogDescription class="text-[14px] mt-0.5" :style="`color:var(--text-muted)`">
+              {{ planName(plan) }} · {{ intervalShort(intervalMonths) }} · {{ money(amountIQD) }}
             </UiDialogDescription>
           </div>
         </div>
@@ -159,7 +155,7 @@ function openAppLink() {
           <AppText size="13" weight="semibold" :style="`color:${statusConfig.color}`">{{ statusConfig.label }}</AppText>
           <!-- Animated dot when pending — hidden once polling has given up, so the
                UI never pretends to be checking when it has stopped. -->
-          <span v-if="isPending && !pollTimedOut" class="ml-auto flex gap-0.5">
+          <span v-if="isPending && !pollTimedOut" class="ms-auto flex gap-0.5">
             <span v-for="i in 3" :key="i" class="size-1.5 rounded-full bg-current animate-bounce" :style="`color:${statusConfig.color};animation-delay:${(i-1)*150}ms`" />
           </span>
         </div>
@@ -175,9 +171,9 @@ function openAppLink() {
           >
             <AppIconsax name="TickCircle" color="var(--color-brand-primary)" :size="15" class="mt-0.5 shrink-0" />
             <AppText size="13" :style="`color:var(--text-body)`">
-              Includes <strong>+{{ payment.carryOverDays }} bonus
-              {{ payment.carryOverDays === 1 ? 'day' : 'days' }}</strong> — the unused time from
-              your current plan, added on top when this payment activates.
+              <i18n-t keypath="billing.dialog.bonus" scope="global">
+                <template #days><strong>{{ t(payment.carryOverDays === 1 ? 'dialog.bonusDay' : 'dialog.bonusDays', { count: number(payment.carryOverDays) }) }}</strong></template>
+              </i18n-t>
             </AppText>
           </div>
 
@@ -185,28 +181,28 @@ function openAppLink() {
           <div class="flex flex-col items-center gap-3">
             <div class="size-48 rounded-2xl overflow-hidden flex items-center justify-center" style="background:white;border:1px solid var(--border-inner)">
               <template v-if="payment.qrCode">
-                <AppImage :src="payment.qrCode" :width="192" :height="192" alt="FIB QR code" class="size-48 object-cover" />
+                <AppImage :src="payment.qrCode" :width="192" :height="192" :alt="t('dialog.qrAlt')" class="size-48 object-cover" />
               </template>
               <template v-else>
                 <UiSkeleton class="size-48 rounded-none" />
               </template>
             </div>
-            <AppText size="12" :style="`color:var(--text-muted)`">Scan with your FIB app</AppText>
+            <AppText size="14" :style="`color:var(--text-muted)`">{{ t('dialog.scan') }}</AppText>
           </div>
 
           <!-- Readable code -->
           <div class="rounded-xl overflow-hidden" style="border:1px solid var(--border-inner)">
             <div class="px-4 py-2.5 flex items-center gap-2" style="background:var(--surface-raised);border-bottom:1px solid var(--border-inner)">
-              <AppIconsax name="TextBlock" color="var(--color-text-subtle)" :size="12" />
-              <AppText size="11" weight="semibold" :uppercase="true" class-list="tracking-[0.12em]" :style="`color:var(--text-subtle)`">Manual code</AppText>
+              <AppIconsax name="TextBlock" color="var(--color-text-subtle)" :size="16" />
+              <AppText size="13" weight="semibold" :uppercase="true" class-list="ltr:tracking-[0.12em]" :style="`color:var(--text-subtle)`">{{ t('dialog.manualCode') }}</AppText>
             </div>
             <div class="px-4 py-3 flex items-center gap-3" style="background:var(--surface-card)">
-              <AppText size="18" weight="bold" font-family="mono" class-list="tracking-[0.3em] flex-1 select-all" :style="`color:var(--text-heading)`">
+              <AppText size="18" weight="bold" font-family="mono" dir="ltr" class-list="tracking-[0.3em] flex-1 select-all" :style="`color:var(--text-heading)`">
                 {{ payment.readableCode }}
               </AppText>
-              <AppButton aria-label="Copy payment code"
+              <AppButton :aria-label="t('dialog.copy')"
                 variant="secondary" size="32" radius="8"
-                icon="Copy" :icon-config="{ color: 'currentColor', size: 13 }"
+                icon="Copy" :icon-config="{ color: 'currentColor', size: 16 }"
                 @click="copyCode"
               />
             </div>
@@ -218,12 +214,12 @@ function openAppLink() {
             <AppButton
               variant="primary" size="40" radius="12"
               icon="Export" :icon-config="{ color: 'white', size: 14 }"
-              text="Open FIB App"
+              :text="t('dialog.openApp')"
               class="w-full justify-center"
               @click="openAppLink"
             />
-            <AppText size="12" class-list="text-center block -mt-3" :style="`color:var(--text-subtle)`">
-              Nothing opened? The FIB app has to be installed — otherwise scan the QR code above.
+            <AppText size="13" class-list="text-center block -mt-3" :style="`color:var(--text-subtle)`">
+              {{ t('dialog.notOpened') }}
             </AppText>
           </template>
 
@@ -236,16 +232,15 @@ function openAppLink() {
           >
             <AppIconsax name="InfoCircle" color="var(--status-blocked-text)" :size="16" class="mt-0.5 shrink-0" />
             <AppText size="13" :style="`color:var(--text-body)`">
-              We've stopped checking for now. <strong>If you already paid, don't pay again.</strong>
-              FIB can take up to a day or two to confirm a payment — we keep checking in the
-              background, and your plan activates by itself the moment they confirm. You can
-              close this safely.
+              <i18n-t keypath="billing.dialog.stopped" scope="global">
+                <template #warning><strong>{{ t('dialog.stoppedStrong') }}</strong></template>
+              </i18n-t>
             </AppText>
           </div>
 
           <!-- Expiry -->
-          <AppText size="11" class-list="text-center block" :style="`color:var(--text-subtle)`">
-            {{ fmtExpiry(payment.validUntil) }}
+          <AppText size="13" class-list="text-center block" :style="`color:var(--text-subtle)`">
+            {{ t('dialog.validUntil', { date: dateTime(payment.validUntil) }) }}
           </AppText>
         </template>
 
@@ -254,8 +249,8 @@ function openAppLink() {
           <div class="size-16 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--status-active-bg)">
             <AppIconsax name="TickCircle" color="var(--status-active-text)" :size="32" />
           </div>
-          <AppText size="15" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">You're all set!</AppText>
-          <AppText size="13" class-list="block mt-1" :style="`color:var(--text-muted)`">Your {{ plan }} plan is now active.</AppText>
+          <AppText size="15" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">{{ t('dialog.successTitle') }}</AppText>
+          <AppText size="13" class-list="block mt-1" :style="`color:var(--text-muted)`">{{ t('dialog.successText', { plan: planName(plan) }) }}</AppText>
         </div>
 
         <!-- Failed state -->
@@ -263,8 +258,8 @@ function openAppLink() {
           <div class="size-16 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--status-expired-bg)">
             <AppIconsax name="CloseCircle" color="var(--status-expired-text)" :size="32" />
           </div>
-          <AppText size="15" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">Payment not completed</AppText>
-          <AppText size="13" class-list="block mt-1" :style="`color:var(--text-muted)`">You can try again from the subscription panel.</AppText>
+          <AppText size="15" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">{{ t('dialog.failedTitle') }}</AppText>
+          <AppText size="13" class-list="block mt-1" :style="`color:var(--text-muted)`">{{ t('dialog.failedText') }}</AppText>
         </div>
 
       </div>
@@ -273,7 +268,7 @@ function openAppLink() {
         <UiDialogClose as-child>
           <AppButton
             variant="secondary" size="40" radius="12"
-            :text="isSuccess ? 'Done' : 'Close'"
+            :text="isSuccess ? t('dialog.done') : t('dialog.close')"
             class="w-full justify-center"
           />
         </UiDialogClose>

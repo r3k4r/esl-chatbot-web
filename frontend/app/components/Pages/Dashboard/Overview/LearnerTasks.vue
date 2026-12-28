@@ -13,7 +13,7 @@ function due(t: LearnerTask) {
 </script>
 
 <template>
-  <section aria-labelledby="learner-tasks" class="dash-card p-5">
+  <section aria-labelledby="learner-tasks" class="dash-card p-5 md:p-6">
     <div class="flex items-baseline justify-between gap-3">
       <AppText id="learner-tasks" size="16" weight="semibold">Class work</AppText>
       <AppLink to="/dashboard/classes" class="text-[14px] text-text-muted hover:text-text-heading">Classes</AppLink>

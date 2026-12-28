@@ -17,6 +17,7 @@ export interface VoiceResult {
   assistantMessage: { id: string; content: string; createdAt: string }
   evaluation: Record<string, unknown> | null
   audioBase64?: string | null
+  newWords?: string[]
 }
 
 export interface VoiceChatCallbacks {

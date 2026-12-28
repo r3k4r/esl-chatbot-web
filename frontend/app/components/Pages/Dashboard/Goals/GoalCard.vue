@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { calendarDays } from '~/lib/progress'
+import { goalAmount, isGivenGoal } from '~/lib/goals'
 import type { Goal, GoalStatus, GoalDifficulty } from '~/common/model/goal'
 
 const props = defineProps<{
@@ -11,7 +12,6 @@ const emit = defineEmits<{
   edit: [goal: Goal]
   delete: [id: string]
   updateStatus: [id: string, status: GoalStatus]
-  updateProgress: [id: string, progress: number]
 }>()
 
 const TYPE_META: Record<string, { icon: string; color: string }> = {
@@ -40,12 +40,9 @@ const typeMeta = computed(() => TYPE_META[props.goal.type] ?? TYPE_META.VOCABULA
 const diffMeta = computed(() => props.goal.difficulty ? DIFFICULTY_META[props.goal.difficulty] : null)
 const statusMeta = computed(() => STATUS_META[props.goal.status])
 const isCompleted = computed(() => props.goal.status === 'COMPLETED')
-// Same rules as the backend: a teacher's or admin's goal can't be edited or deleted by the
-// student (they can still work on it), and a finished goal is no longer edited at all.
-const isAssigned = computed(() => !!props.goal.assignedByTutorId && props.goal.assignedByTutorId !== props.goal.userId)
-const canEdit = computed(() => !isCompleted.value && !isAssigned.value)
-const canDelete = computed(() => !isAssigned.value)
-const hasActions = computed(() => canEdit.value || canDelete.value || !isCompleted.value)
+// Same rules as the backend: a goal from a teacher has no actions here (the teacher marks it
+// as done), and a finished goal is no longer edited at all.
+const isAssigned = computed(() => isGivenGoal(props.goal))
 
 const dueDateLabel = computed(() => {
   if (!props.goal.targetDate || isCompleted.value) return null
@@ -86,18 +83,18 @@ const barColor = computed(() => {
         </div>
 
         <!-- 3-dot actions menu -->
-        <UiDropdownMenu v-if="hasActions">
+        <UiDropdownMenu v-if="!isAssigned">
           <UiDropdownMenuTrigger as-child>
             <AppButton aria-label="Goal actions" variant="secondary" size="28" radius="8" aspect="square" icon="More"
               :icon-config="{ color: 'var(--color-text-subtle)', size: 14 }"
               class-list="border-0! shadow-none! bg-transparent! hover:bg-surface-raised!" />
           </UiDropdownMenuTrigger>
           <UiDropdownMenuContent align="end" class="w-44 font-poppins">
-            <UiDropdownMenuItem v-if="canEdit" class="gap-2 cursor-pointer" @click="emit('edit', goal)">
-              <AppIconsax name="Edit" color="currentColor" :size="13" />
-              Edit goal
-            </UiDropdownMenuItem>
             <template v-if="!isCompleted">
+              <UiDropdownMenuItem class="gap-2 cursor-pointer" @click="emit('edit', goal)">
+                <AppIconsax name="Edit" color="currentColor" :size="13" />
+                Edit goal
+              </UiDropdownMenuItem>
               <UiDropdownMenuItem class="gap-2 cursor-pointer" @click="emit('updateStatus', goal.id, 'COMPLETED')">
                 <AppIconsax name="TickCircle" color="currentColor" :size="13" />
                 Mark as done
@@ -107,15 +104,12 @@ const barColor = computed(() => {
                 <AppIconsax :name="goal.status === 'PAUSED' ? 'Play' : 'Pause'" color="currentColor" :size="13" />
                 {{ goal.status === 'PAUSED' ? 'Resume' : 'Pause' }}
               </UiDropdownMenuItem>
+              <UiDropdownMenuSeparator />
             </template>
-            <template v-if="canDelete">
-              <UiDropdownMenuSeparator v-if="canEdit || !isCompleted" />
-              <UiDropdownMenuItem variant="destructive" class="gap-2 cursor-pointer"
-                @click="emit('delete', goal.id)">
-                <AppIconsax name="Trash" color="currentColor" :size="16" />
-                Delete
-              </UiDropdownMenuItem>
-            </template>
+            <UiDropdownMenuItem variant="destructive" class="gap-2 cursor-pointer" @click="emit('delete', goal.id)">
+              <AppIconsax name="Trash" color="currentColor" :size="16" />
+              Delete
+            </UiDropdownMenuItem>
           </UiDropdownMenuContent>
         </UiDropdownMenu>
       </div>
@@ -155,14 +149,18 @@ const barColor = computed(() => {
         <div :class="['h-full bg-linear-to-r rounded-full animate-fill-bar', barColor]"
           :style="`width:${Math.min(100, goal.progress)}%; --delay:${(delay ?? 0) + 200}ms`" />
       </div>
+      <AppText size="14" color="neutral-400" class-list="mt-2 font-poppins">
+        {{ goalAmount(goal) }}<template v-if="isAssigned && !isCompleted">. {{ goal.progress >= 100
+          ? 'Target reached, your teacher will check it.' : 'Your teacher marks it as done.' }}</template>
+      </AppText>
     </div>
 
     <!-- Footer -->
     <div class="flex items-center justify-between pt-1 border-t border-border-inner">
       <div class="flex items-center gap-1.5">
-        <AppIconsax name="Teacher" color="var(--color-text-subtle)" :size="11" />
-        <AppText size="11" color="neutral-400" class-list="font-poppins">
-          {{ goal.assignedByTutor ? `Assigned by ${goal.assignedByTutor.displayName}` : 'Self-assigned' }}
+        <AppIconsax :name="isAssigned ? 'Teacher' : 'User'" color="var(--color-text-subtle)" :size="16" />
+        <AppText size="14" color="neutral-400" class-list="font-poppins">
+          {{ isAssigned ? `From your teacher${goal.assignedByTutor ? `, ${goal.assignedByTutor.displayName}` : ''}` : 'Your own goal' }}
         </AppText>
       </div>
 

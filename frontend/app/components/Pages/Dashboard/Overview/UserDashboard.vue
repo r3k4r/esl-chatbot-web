@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Learner home: the welcome hero (next step, today's goal, streak) and four stat cards on
-// top, then skills and practice on the left, class work, words and goals on the right.
-// Paired cards stretch to the same height so each row lines up.
+// top, then Skills · This week · Vocabulary, then recent chats, 12 weeks, class work and goals.
+// Cards in a row stretch to the same height so each row lines up.
+const ROW = 'grid grid-cols-1 gap-5 md-lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.85fr)]'
 const { data, loading, error, fetchOverview, nextStep, stats } = useDashboardOverview()
 onMounted(fetchOverview)
 </script>
@@ -27,33 +28,29 @@ onMounted(fetchOverview)
           />
         </div>
 
-        <div class="grid items-start gap-5 md-lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-          <div class="min-w-0 space-y-5">
-            <div class="grid gap-5 xl:grid-cols-2">
-              <PagesDashboardOverviewLearnerSkills data-guide="student-skills" :skills="data.skills" />
-              <PagesDashboardOverviewLearnerWeek :week="data.week" :daily-goal-minutes="data.today.dailyGoalMinutes" :today-date="data.today.date" />
-            </div>
-            <div class="grid gap-5 xl:grid-cols-2">
-              <PagesDashboardOverviewRecentChats :chats="data.recentChats" />
-              <PagesDashboardOverviewLearnerActivity :activity="data.activity" :daily-goal-minutes="data.today.dailyGoalMinutes" />
-            </div>
-          </div>
-          <div class="min-w-0 space-y-5">
-            <PagesDashboardOverviewLearnerTasks v-if="data.tasks.length" :tasks="data.tasks" />
-            <PagesDashboardOverviewLearnerVocab :vocab="data.vocab" />
-            <PagesDashboardOverviewLearnerGoals :goals="data.goals" />
-          </div>
+        <div :class="ROW">
+          <PagesDashboardOverviewLearnerSkills data-guide="student-skills" :skills="data.skills" />
+          <PagesDashboardOverviewLearnerWeek :week="data.week" :daily-goal-minutes="data.today.dailyGoalMinutes" :today-date="data.today.date" />
+          <PagesDashboardOverviewLearnerVocab class="md-lg:max-xl:col-span-2" :vocab="data.vocab" />
+        </div>
+        <div :class="ROW">
+          <PagesDashboardOverviewRecentChats :chats="data.recentChats" />
+          <PagesDashboardOverviewLearnerActivity :activity="data.activity" :daily-goal-minutes="data.today.dailyGoalMinutes" />
+          <PagesDashboardOverviewLearnerTasks v-if="data.tasks.length" :tasks="data.tasks" />
+          <!-- With class work, goals get their own row below; without it they take its place -->
+          <PagesDashboardOverviewLearnerGoals :class="data.tasks.length ? 'xl:col-span-full' : 'md-lg:max-xl:col-span-2'" :goals="data.goals" />
         </div>
       </template>
 
       <template v-else>
         <UiSkeleton class="h-56 rounded-xl" />
         <div class="grid grid-cols-2 gap-5 md-lg:grid-cols-4">
-          <UiSkeleton v-for="n in 4" :key="n" class="h-28 rounded-xl" />
+          <UiSkeleton v-for="n in 4" :key="n" class="h-36 rounded-xl" />
         </div>
-        <div class="grid gap-5 md-lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div :class="ROW">
           <UiSkeleton class="h-80 rounded-xl" />
           <UiSkeleton class="h-80 rounded-xl" />
+          <UiSkeleton class="h-80 rounded-xl md-lg:max-xl:col-span-2" />
         </div>
       </template>
     </div>

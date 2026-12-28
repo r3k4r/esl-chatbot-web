@@ -55,6 +55,8 @@ export interface LiveCallStart {
   token: string
   model: string
   expiresAt: string
+  /** Beginner: play the tutor slower from the first word. */
+  slow: boolean
 }
 
 // POST /live/calls/:sessionId/turns
@@ -63,4 +65,6 @@ export interface LiveTurnSaved {
   pronunciation: VoicePronunciation | null
   /** FREE messages left today; null = no cap. 0 = the call must end. */
   remainingMessages: number | null
+  /** Play the next answers slower (beginner, or the student asked); null = keep the speed. */
+  slow: boolean | null
 }

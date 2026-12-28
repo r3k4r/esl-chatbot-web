@@ -20,6 +20,8 @@ export interface Goal {
   lastProgressUpdate: string | null
   createdAt: string
   updatedAt: string
+  // Counted by the API: how much of `target` is done. null = not counted (grammar, finished goals)
+  current: number | null
   // Nested relation returned by the API (not a DB column but always present)
   assignedByTutor: {
     id: string

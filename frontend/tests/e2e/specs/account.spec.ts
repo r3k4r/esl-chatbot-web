@@ -36,10 +36,9 @@ test.describe('profile', () => {
     await loginAs('student')
     await visit(page, '/dashboard/profile')
     await page.getByRole('button', { name: 'Edit profile' }).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Display name').fill('Ali H.')
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Ali H.')
     const saved = page.waitForRequest((r) => r.url().endsWith('/users/me') && r.method() === 'PATCH')
-    await dialog.getByRole('button', { name: 'Save changes' }).click()
+    await page.getByRole('button', { name: 'Save profile' }).click()
     expect((await saved).postDataJSON()).toMatchObject({ displayName: 'Ali H.' })
   })
 
@@ -91,5 +90,32 @@ test.describe('billing', () => {
     await visit(page, '/dashboard/billing?plan=GOLD')
     await expect(page.getByText(/Gold/i).first()).toBeVisible()
     await expect(page.getByText(/Premium/i).first()).toBeVisible()
+  })
+
+  test('the page and the payment dialog switch to Kurdish and back', async ({ page, loginAs }) => {
+    await loginAs('free')
+    await visit(page, '/dashboard/billing')
+    await page.getByRole('button', { name: 'کوردی' }).click()
+
+    await expect(page.getByText('پارەدان بە FIB')).toBeVisible()
+    await expect(page.getByText('پلانەکەت هەڵبژێرە')).toBeVisible()
+    await expect(page.locator('[dir="rtl"][lang="ckb"]')).toBeVisible()
+    await expect(page.locator('main').getByText('٢٥٬٠٠٠ دینار').first()).toBeVisible()
+
+    await page.getByRole('button', { name: 'بەشداری لە پلانی زێڕین بکە' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toHaveAttribute('dir', 'rtl')
+    await expect(dialog.getByText('چاوەڕێی پارەدانە…')).toBeVisible()
+    await expect(dialog.getByText('ABCD-1234')).toBeVisible()
+    await dialog.getByRole('button', { name: 'داخستن' }).click()
+
+    // The choice is remembered, and only this page changes: the rest of the dashboard stays English.
+    await page.reload()
+    await expect(page.getByText('پلانەکەت هەڵبژێرە')).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('dir', 'rtl')
+
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByText('Choose your plan')).toBeVisible()
+    await expect(page.locator('[dir="rtl"]')).toHaveCount(0)
   })
 })

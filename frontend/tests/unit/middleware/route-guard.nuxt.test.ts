@@ -8,6 +8,7 @@ import { sampleUser } from '../helpers/fetch-mock'
 
 const { navigateToMock } = vi.hoisted(() => ({ navigateToMock: vi.fn((to: string) => `redirect:${to}`) }))
 mockNuxtImport('navigateTo', () => navigateToMock)
+mockNuxtImport('abortNavigation', () => (err: { statusCode: number }) => `error:${err.statusCode}`)
 
 const route = (meta: Record<string, boolean> = {}) => ({ path: '/x', meta }) as unknown as RouteLocationNormalized
 
@@ -36,6 +37,13 @@ describe('global route guard', () => {
 
   it('sends guests on protected pages to /signin', async () => {
     expect(await run({ requiresAuth: true })).toBe('redirect:/signin')
+  })
+
+  it('does not send to /signin when the server gave no answer', async () => {
+    const fetchUser = vi.spyOn(useAuthStore(), 'fetchUser').mockResolvedValue() // leaves isCheckedUser false
+    const result = await (guard as unknown as (to: RouteLocationNormalized, from: RouteLocationNormalized) => unknown)(route({ requiresAuth: true }), route())
+    expect(result).toBe('error:503')
+    fetchUser.mockRestore()
   })
 
   it('sends signed-in users away from guest-only pages', async () => {

@@ -1,4 +1,9 @@
 {
+  "errorPage": {
+    "notFound": "This page doesn't exist",
+    "other": "Something went wrong",
+    "home": "Go to the home page"
+  },
   "nav": {
     "features": "Features",
     "howItWorks": "How It Works",
@@ -43,8 +48,8 @@
         "description": "Real-time speaking with live pronunciation feedback and natural back-and-forth dialogue."
       },
       "vocab": {
-        "title": "Vocabulary SRS",
-        "description": "A spaced repetition system that schedules reviews so new words actually stick long-term."
+        "title": "Smart Word Review",
+        "description": "The app brings each new word back just before you forget it, so it stays with you."
       },
       "pronunciation": {
         "title": "Pronunciation Score",
@@ -109,24 +114,26 @@
         "description": "Try the core experience and see how Tutelage fits into your routine.",
         "cta": "Start Free",
         "features": [
-          "3 sessions/day",
-          "20 msgs/session",
-          "Gemini Flash-Lite AI",
-          "Basic vocabulary SRS",
-          "Progress tracking"
+          "3 conversations a day",
+          "20 messages a day",
+          "Standard AI tutor",
+          "Natural AI voice",
+          "Smart word review",
+          "See your progress"
         ]
       },
       "gold": {
         "name": "Gold",
         "price": "25,000 IQD",
-        "description": "Serious learners who want more sessions, smarter AI, and full analytics.",
+        "description": "For serious learners who want more conversations and a smarter AI tutor.",
         "cta": "Get Gold",
         "features": [
-          "15 sessions/day",
-          "100 msgs/session",
-          "Gemini 2.5 Flash AI",
-          "Full vocabulary SRS",
-          "Progress analytics"
+          "15 conversations a day",
+          "Up to 100 messages in each conversation",
+          "Smarter AI tutor",
+          "Natural AI voice",
+          "Smart word review",
+          "See your progress"
         ]
       },
       "premium": {
@@ -135,11 +142,12 @@
         "description": "Everything you need to go all-in on the full Tutelage experience.",
         "cta": "Get Premium",
         "features": [
-          "50 sessions/day",
-          "150 msgs/session",
-          "GPT-5 mini AI",
-          "Priority voice TTS",
-          "Advanced analytics"
+          "50 conversations a day",
+          "Up to 150 messages in each conversation",
+          "Our most advanced AI tutor",
+          "Natural AI voice",
+          "Smart word review",
+          "See your progress"
         ]
       }
     }
@@ -259,7 +267,7 @@
           },
           "q5": {
             "q": "Which AI answers me?",
-            "a": "Free uses Gemini Flash Lite, Gold uses Gemini Flash, and Premium uses GPT-5 mini."
+            "a": "Free has our standard AI tutor (Gemini Flash Lite), Gold a smarter one (Gemini Flash), and Premium our most advanced one (GPT-5 mini)."
           },
           "q6": {
             "q": "Can my teacher read my chats?",
@@ -415,7 +423,7 @@
           },
           "q2": {
             "q": "How is the next review chosen?",
-            "a": "The app uses the SM-2 spaced repetition method: your answer sets how many days pass before the card returns."
+            "a": "Your answer decides. The better you know a word, the more days pass before its card returns."
           },
           "q3": {
             "q": "What if I miss a day?",
@@ -523,7 +531,7 @@
           },
           "s3": {
             "name": "Finish",
-            "text": "Update your progress and complete goals to unlock achievements."
+            "text": "Your progress is counted as you practise, and finished goals unlock achievements."
           }
         },
         "tourTitle": "Your goals, at a glance",
@@ -538,7 +546,7 @@
           },
           "n3": {
             "name": "From your teacher",
-            "text": "Teachers can set goals for you. The goal shows who set it."
+            "text": "Teachers can set goals for you. Only your teacher can mark those as done."
           },
           "n4": {
             "name": "Filters",
@@ -583,7 +591,7 @@
           },
           "q4": {
             "q": "Can I pause a goal?",
-            "a": "Yes. A goal can be active, paused or completed."
+            "a": "Yes, your own goals. A goal from your teacher stays active until they mark it as done."
           }
         }
       },
@@ -807,6 +815,176 @@
       "termsRequired": "You must accept the Terms of Service to create an account",
       "otpLength": "The code must be 6 digits",
       "otpNumeric": "The code must contain numbers only"
+    }
+  },
+  "billing": {
+    "title": "Billing",
+    "subtitle": "Your plan, changing it, and every payment you've made.",
+    "language": "Language",
+    "plans": {
+      "FREE": "Free",
+      "GOLD": "Gold",
+      "PREMIUM": "Premium"
+    },
+    "intervals": {
+      "m1": "1 month",
+      "m3": "3 months",
+      "m6": "6 months",
+      "m12": "1 year"
+    },
+    "intervalsShort": {
+      "m1": "1mo",
+      "m3": "3mo",
+      "m6": "6mo",
+      "m12": "12mo"
+    },
+    "money": "{amount} IQD",
+    "dateTime": "{date} at {time}",
+    "fibBank": "FIB Bank",
+    "current": {
+      "title": "Current plan",
+      "active": "Active subscription",
+      "none": "No active subscription",
+      "renews": "Renews / expires",
+      "provider": "Provider",
+      "admin": "Admin (Cash)",
+      "cancelledUntil": "Cancelled, active until {date}",
+      "cancelledNote": "You won't be charged again. You keep every {plan} feature until then, and move to the Free plan afterwards.",
+      "cancel": "Cancel subscription",
+      "confirmTitle": "Cancel your subscription?",
+      "confirmText": "You'll keep access until {date}. This cannot be undone.",
+      "keep": "Keep plan",
+      "confirm": "Yes, cancel",
+      "cashNote": "This plan is managed by your admin. Contact support to make changes."
+    },
+    "compare": {
+      "title": "Compare plans",
+      "feature": "Feature",
+      "labels": [
+        "Conversations a day",
+        "Messages",
+        "AI tutor",
+        "Natural AI voice",
+        "Smart word review",
+        "See your progress"
+      ],
+      "free": [
+        "3",
+        "20 a day",
+        "Standard",
+        "Yes",
+        "Yes",
+        "Yes"
+      ],
+      "gold": [
+        "15",
+        "100 a chat",
+        "Smarter",
+        "Yes",
+        "Yes",
+        "Yes"
+      ],
+      "premium": [
+        "50",
+        "150 a chat",
+        "Most advanced",
+        "Yes",
+        "Yes",
+        "Yes"
+      ]
+    },
+    "fib": {
+      "title": "Paying with FIB",
+      "secure": "Paid securely through First Iraqi Bank (FIB)",
+      "dinar": "In Iraqi dinar, with no exchange fees",
+      "cancel": "Cancel any time and keep your plan until the period ends",
+      "saving": "Save up to {percent}% with a 12-month plan"
+    },
+    "pending": {
+      "title": "Payment waiting",
+      "text": "You started this payment but haven't completed it yet. Reopen it to scan the QR code, or cancel it if you'd rather choose a different plan. It expires on {expiry}.",
+      "paidQuestion": "Already paid?",
+      "paidNote": "Don't cancel. FIB can take up to a day or two to confirm. We keep checking in the background and your plan activates on its own. Cancelling is only for a payment you decided not to make.",
+      "show": "Show QR code",
+      "cancel": "Cancel payment"
+    },
+    "choose": {
+      "titles": {
+        "NEW": "Choose your plan",
+        "RENEWAL": "Renew your plan",
+        "UPGRADE": "Upgrade your plan",
+        "DOWNGRADE": "Change your plan"
+      },
+      "carryOver": "Your remaining {plan} time is not lost. It converts to about {days} of {newPlan}, added on top when your payment goes through.",
+      "extraDay": "{count} extra day",
+      "extraDays": "{count} extra days",
+      "period": "Billing period",
+      "total": "Total",
+      "via": "via FIB Bank",
+      "preparing": "Preparing payment…",
+      "buttons": {
+        "NEW": "Subscribe to {plan}",
+        "RENEWAL": "Add another {interval}",
+        "UPGRADE": "Upgrade to {plan}",
+        "DOWNGRADE": "Switch to {plan}"
+      },
+      "autoRenew": "This subscription {renews} every {interval} at {price}, until you turn renewal off. You can turn it off at any time from this page, and you keep your plan until the period you've paid for ends.",
+      "autoRenewStrong": "renews automatically",
+      "secure": "Paid securely via FIB Bank · IQD only"
+    },
+    "dialog": {
+      "title": "FIB Payment",
+      "waiting": "Waiting for payment…",
+      "confirmed": "Payment confirmed!",
+      "cancelled": "Payment cancelled",
+      "notConfirmed": "Still not confirmed",
+      "bonus": "Includes {days}: the unused time from your current plan, added on top when this payment activates.",
+      "bonusDay": "+{count} bonus day",
+      "bonusDays": "+{count} bonus days",
+      "qrAlt": "FIB QR code",
+      "scan": "Scan with your FIB app",
+      "manualCode": "Manual code",
+      "copy": "Copy payment code",
+      "copied": "Code copied!",
+      "openApp": "Open FIB App",
+      "notOpened": "Nothing opened? The FIB app has to be installed. If it isn't, scan the QR code above.",
+      "stopped": "We've stopped checking for now. {warning} FIB can take up to a day or two to confirm a payment. We keep checking in the background, and your plan activates by itself the moment they confirm. You can close this safely.",
+      "stoppedStrong": "If you already paid, don't pay again.",
+      "validUntil": "Valid until {date}",
+      "successTitle": "You're all set!",
+      "successText": "Your {plan} plan is now active.",
+      "failedTitle": "Payment not completed",
+      "failedText": "You can try again from the Billing page.",
+      "done": "Done",
+      "close": "Close"
+    },
+    "history": {
+      "title": "Payment history",
+      "subtitle": "Every payment you've started, and what happened to it",
+      "emptyTitle": "No payments yet",
+      "emptyText": "Your FIB payments will appear here once you subscribe.",
+      "paid": "Paid",
+      "paidCancelled": "Paid · cancelled",
+      "awaiting": "Awaiting payment",
+      "checking": "Checking with FIB",
+      "none": "No payment received",
+      "started": "Started {date}",
+      "activated": "Activated {date}",
+      "cancelled": "Cancelled {date}",
+      "unresolved": "If you paid this, don't pay again. FIB can take a day or two to confirm, and your plan activates automatically when it does."
+    },
+    "toast": {
+      "confirmed": "Your payment was confirmed. Your plan is now active.",
+      "rejected": "Payment was cancelled or rejected.",
+      "pendingCancelled": "Pending payment cancelled. You can start a new one.",
+      "pendingFailed": "Could not cancel the pending payment.",
+      "pendingUnreachable": "We can't reach FIB right now to check this payment. Please try again in a moment.",
+      "pendingOther": "You have another payment waiting. Finish it or cancel it before starting a different plan.",
+      "alreadyActive": "You already have an active subscription.",
+      "notConfigured": "FIB payment is not configured yet. Contact support.",
+      "startFailed": "Could not initiate payment.",
+      "cancelled": "Subscription cancelled. You will keep access until the end of your billing period.",
+      "cancelFailed": "Could not cancel subscription."
     }
   }
 }

@@ -1,5 +1,5 @@
 import { test, expect, visit } from '../support/fixtures'
-import { classDetail } from '../../fixtures/api'
+import { announcements, classDetail } from '../../fixtures/api'
 import type { Page } from '@playwright/test'
 
 const tab = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -37,7 +37,7 @@ test.describe('student', () => {
     for (const name of ['People', 'Tasks', 'Announcements']) await expect(tab(page, name)).toBeVisible()
     await expect(tab(page, 'Analytics')).toHaveCount(0)
     // Students see who is in the class, never anyone's progress
-    await expect(page.getByText('Teachers', { exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: /^Teachers/ })).toBeVisible()
     await expect(page.getByText('AI practice', { exact: true })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Edit', exact: true })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Archive', exact: true })).toHaveCount(0)
@@ -48,6 +48,21 @@ test.describe('student', () => {
     await visit(page, '/dashboard/classes/c1?tab=announcements')
     await expect(page.getByText('Welcome to the class! Homework is due Friday.')).toBeVisible()
   })
+
+  // Regression: the tabs card shrank to the screen and cut long text off, with nothing to scroll.
+  for (const [device, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]] as const) {
+    test(`scrolls to the end of a long announcement (${device})`, async ({ page, mockApi }) => {
+      await page.setViewportSize({ width, height })
+      const content = `${'One more line of the announcement.\n'.repeat(80)}The very last line.`
+      await mockApi('GET', '/classes/c1/announcements', { body: { success: true, message: 'OK', data: [{ ...announcements[0]!, content }], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } } })
+      await visit(page, '/dashboard/classes/c1?tab=announcements')
+      const text = page.getByText('The very last line.')
+      await expect(text).toBeVisible()
+      await page.mouse.move(width / 2, height / 2)
+      await page.mouse.wheel(0, 10_000)
+      await expect(page.getByRole('button', { name: '1 class comment' })).toBeInViewport() // sits under the text
+    })
+  }
 
   test('opens an announcement thread and comments', async ({ page }) => {
     await visit(page, '/dashboard/classes/c1?tab=announcements')
@@ -93,11 +108,12 @@ test.describe('student', () => {
     await page.locator('section[aria-labelledby=task-work-title] input[type=file]')
       .setInputFiles({ name: 'essay.txt', mimeType: 'text/plain', buffer: Buffer.from('My weekend') })
     await expect(page.getByText('essay.txt')).toBeVisible()
-    const sent = page.waitForRequest((r) => r.url().endsWith('/tasks/t1/submissions') && r.method() === 'POST')
+    const sent = page.waitForResponse((r) => r.url().endsWith('/tasks/t1/submissions') && r.request().method() === 'POST')
     await page.getByRole('button', { name: 'Hand in', exact: true }).click()
-    const body = (await sent).postData() ?? ''
+    const body = (await (await sent).json()).data.received
     expect(body).toContain('On Saturday I visited my grandmother.')
     expect(body).toContain('filename="essay.txt"')
+    expect(body).toContain('My weekend')
   })
 
   test('reads the class comments on a task and posts one', async ({ page }) => {
@@ -105,7 +121,7 @@ test.describe('student', () => {
     const main = page.locator('main')
     await expect(main.getByText('weekend-worksheet.pdf')).toBeVisible()
     await expect(main.getByText('Use the past simple, please.')).toBeVisible()
-    await expect(main.getByText('Teacher')).toBeVisible()
+    await expect(main.getByText('Teacher', { exact: true })).toBeVisible()
     // The teacher's file can be downloaded but not removed; her comment has no menu at all
     await expect(main.getByRole('button', { name: 'Download weekend-worksheet.pdf' })).toBeVisible()
     await expect(main.getByRole('button', { name: /Options for weekend-worksheet/ })).toHaveCount(0)
@@ -113,7 +129,7 @@ test.describe('student', () => {
     await expect(main.getByRole('button', { name: "Options for Ali Hassan's comment" })).toBeVisible()
 
     const posted = page.waitForRequest((r) => r.url().endsWith('/tasks/t1/comments') && r.method() === 'POST')
-    await main.getByLabel('Class comment').fill('Thanks!')
+    await main.getByRole('textbox', { name: 'Class comment' }).fill('Thanks!')
     await main.getByRole('button', { name: 'Post', exact: true }).click()
     expect((await posted).postData()).toContain('Thanks!')
     await expect(main.getByText('Posted from the test')).toBeVisible()
@@ -123,7 +139,7 @@ test.describe('student', () => {
     await visit(page, '/dashboard/classes/c1/tasks/t2')
     const main = page.locator('main')
     await expect(main.getByText('Your teacher turned off new comments.')).toBeVisible()
-    await expect(main.getByLabel('Class comment')).toHaveCount(0)
+    await expect(main.getByRole('textbox', { name: 'Class comment' })).toHaveCount(0)
     await expect(main.getByRole('switch')).toHaveCount(0)
   })
 })
@@ -162,6 +178,34 @@ test.describe('tutor', () => {
     await expect(page.getByText('Past simple of irregular verbs')).toBeVisible()
     await expect(page.getByText('Missing', { exact: true }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Assign word' })).toBeVisible()
+  })
+
+  test('sees an overdue goal and is the one who marks it as done', async ({ page }) => {
+    await visit(page, '/dashboard')
+    await page.getByRole('link', { name: /Overdue at 60%/ }).click()
+    const goals = page.getByRole('region', { name: 'Assigned goals' })
+    await expect(goals.getByText(/12 of 20 words/)).toBeVisible()
+    await expect(goals.getByText('Overdue', { exact: true })).toBeVisible()
+    await expect(goals.getByText('Learn 50 travel words')).toHaveCount(0) // the student's own goal
+    await goals.getByRole('button', { name: 'Mark as done' }).click()
+    const patched = page.waitForRequest((r) => r.url().endsWith('/goals/g3') && r.method() === 'PATCH')
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Mark as done' }).click()
+    expect((await patched).postDataJSON()).toEqual({ status: 'COMPLETED' })
+    await expect(goals.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
+  })
+
+  test('assigns a goal from their own form', async ({ page }) => {
+    await visit(page, '/dashboard/classes/c1/students/u-student')
+    await page.getByRole('button', { name: 'Assign goal' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Assign a goal to Ali Hassan' })
+    await dialog.getByRole('button', { name: 'Assign goal' }).click()
+    await expect(dialog.getByText('Say what the student should do')).toBeVisible()
+    await dialog.getByLabel('Goal', { exact: false }).last().fill('Learn the food words')
+    await dialog.getByLabel(/How many words/).fill('30')
+    const created = page.waitForRequest((r) => r.url().endsWith('/goals') && r.method() === 'POST')
+    await dialog.getByRole('button', { name: 'Assign goal' }).click()
+    expect((await created).postDataJSON()).toEqual({ type: 'VOCABULARY', description: 'Learn the food words', target: 30, assignedToUserId: 'u-student' })
+    await expect(page.getByRole('region', { name: 'Assigned goals' }).getByText('Learn the food words')).toBeVisible()
   })
 
   test('posts an announcement', async ({ page }) => {

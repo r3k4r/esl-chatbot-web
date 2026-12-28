@@ -44,10 +44,10 @@ test.describe('role dashboards', () => {
   test('student sees the learning overview', async ({ page, loginAs }) => {
     await loginAs('student')
     await visit(page, '/dashboard')
-    await expect(page.getByText('Welcome back')).toBeVisible()
-    await expect(page.getByText('4 words ready to review')).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Vocabulary' }).getByText('4 to review')).toBeVisible()
     await expect(page.getByText('Words mastered')).toBeVisible()
-    await expect(page.getByText('Write about your weekend')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Class work' }).getByText('Write about your weekend')).toBeVisible()
     await expect(page.getByText('resilient').first()).toBeVisible()
   })
 
@@ -56,14 +56,14 @@ test.describe('role dashboards', () => {
     await visit(page, '/dashboard')
     await expect(page.getByText('Your classes today')).toBeVisible()
     await expect(page.getByText('Worth a nudge')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'English B1 Evening' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'English B1 Evening', exact: true })).toBeVisible()
   })
 
   test('admin sees platform-wide stats', async ({ page, loginAs }) => {
     await loginAs('admin')
     await visit(page, '/dashboard')
     await expect(page.getByText('This week', { exact: true })).toBeVisible()
-    await expect(page.getByText('Student funnel')).toBeVisible()
+    await expect(page.getByText('Newest accounts')).toBeVisible()
     await expect(page.getByText('+3 vs last week')).toBeVisible()
   })
 

@@ -64,6 +64,7 @@ export const routes: Record<string, Handler> = {
   'POST /auth/forgot-password': () => ok(null, 'If that email exists, a code was sent'),
   'POST /auth/reset-password': ({ body }) => (body?.otp === '123456' ? ok(null, 'Password reset') : fail(400, 'Invalid or expired verification code')),
   'POST /auth/refresh': ({ body }) => {
+    if (body?.refreshToken === 'e2e-refresh-outage') return fail(503, 'Service unavailable')
     const p = (Object.keys(F.USERS) as Persona[]).find((x) => F.refreshFor(x) === body?.refreshToken)
     // Stateless mock: never rotates (the rotation rules are covered by the backend suite).
     return p
@@ -138,7 +139,7 @@ export const routes: Record<string, Handler> = {
     const status = query.get('status')
     return ok(status ? F.goals.filter((g) => g.status === status) : F.goals)
   }),
-  'POST /goals': auth(({ body }) => created({ ...F.goals[0]!, ...body, id: 'g-new', status: 'ACTIVE', progress: 0 }, 'Goal created')),
+  'POST /goals': auth(({ body, persona }) => created({ ...F.goals[0]!, ...body, id: 'g-new', status: 'ACTIVE', progress: 0, current: 0, ...(body?.assignedToUserId ? { userId: body.assignedToUserId, assignedByTutorId: F.USERS[persona!].id } : {}) }, 'Goal created')),
   'PATCH /goals/:id': auth(({ params, body }) => ok({ ...F.goals.find((g) => g.id === params.id), ...body }, 'Goal updated')),
   'DELETE /goals/:id': auth(() => ok(null, 'Goal deleted')),
 
@@ -184,7 +185,8 @@ export const routes: Record<string, Handler> = {
   'PATCH /tasks/:id': auth(({ params, body }) => ok({ ...F.tasks.find((t) => t.id === params.id), ...body }), STAFF),
   'DELETE /tasks/:id': auth(() => ok(null, 'Task deleted'), STAFF),
   'GET /tasks/:id/submissions': auth(() => ok(F.submissions), STAFF),
-  'POST /tasks/:id/submissions': auth(({ body }) => created({ ...F.submissions[0]!, ...body, id: 'sub-new' }, 'Submitted')),
+  // `received`: the raw multipart body, because Playwright can't read an upload that has a file in it.
+  'POST /tasks/:id/submissions': auth(({ body }) => created({ ...F.submissions[0]!, id: 'sub-new', received: body }, 'Submitted')),
   // Comment bodies are multipart, so the mock answers with a fixed comment.
   'GET /tasks/:id/comments': auth(({ params, query }) => page(F.taskComments.filter((c) => c.taskId === params.id), query)),
   'POST /tasks/:id/comments': auth(({ params }) => created({ ...F.taskComments[1]!, id: 'tc-new', taskId: params.id, content: 'Posted from the test' }, 'Comment posted')),

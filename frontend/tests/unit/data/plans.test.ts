@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { PLAN_LIMITS, getLimits } from '~/common/data/plan-limits'
-import { PLAN_META, PLAN_PRICES_IQD, type IntervalMonths } from '~/common/types/subscription-types'
+import { PLAN_PRICES_IQD, type IntervalMonths } from '~/common/types/subscription-types'
 import en from '../../../i18n/locales/en.json'
+import ku from '../../../i18n/locales/ku.json'
 
 describe('PLAN_LIMITS', () => {
   // Mirrors the tier table in the root CLAUDE.md and backend sessions.service.ts.
@@ -27,11 +28,16 @@ describe('PLAN_LIMITS', () => {
   })
 })
 
-describe('PLAN_META', () => {
-  it('agrees with PLAN_LIMITS on sessions and messages', () => {
-    for (const plan of ['FREE', 'GOLD', 'PREMIUM'] as const) {
-      expect(PLAN_META[plan].sessionsPerDay).toBe(PLAN_LIMITS[plan].sessionsPerDay)
-      expect(PLAN_META[plan].msgsPerSession).toBe(PLAN_LIMITS[plan].messagesPerSessionSoft)
+describe('plan texts', () => {
+  const firstNumber = (s: string | undefined) => Number(s?.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/\d+/)?.[0])
+
+  // The numbers people read (plan cards + the Billing comparison), in both languages.
+  it.each([['en', en], ['ku', ku]] as const)('%s: agree with PLAN_LIMITS on conversations and messages', (_, words) => {
+    for (const [plan, compare, card] of [['FREE', 'free', 'starter'], ['GOLD', 'gold', 'gold'], ['PREMIUM', 'premium', 'premium']] as const) {
+      const { sessionsPerDay, messagesPerSessionSoft } = PLAN_LIMITS[plan]
+      for (const list of [words.billing.compare[compare], words.pricing.plans[card].features]) {
+        expect([firstNumber(list[0]), firstNumber(list[1])]).toEqual([sessionsPerDay, messagesPerSessionSoft])
+      }
     }
   })
 })

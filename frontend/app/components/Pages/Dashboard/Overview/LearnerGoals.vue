@@ -8,13 +8,13 @@ const dateLabel = (iso: string | null) => (iso ? `by ${new Date(iso).toLocaleDat
 </script>
 
 <template>
-  <section aria-labelledby="learner-goals" class="dash-card p-5">
+  <section aria-labelledby="learner-goals" class="dash-card @container p-5 md:p-6">
     <div class="flex items-baseline justify-between gap-3">
       <AppText id="learner-goals" size="16" weight="semibold">Goals</AppText>
       <AppLink to="/dashboard/goals" class="text-[14px] text-text-muted hover:text-text-heading">All goals</AppLink>
     </div>
 
-    <ul v-if="goals.length" class="mt-3 space-y-4">
+    <ul v-if="goals.length" class="mt-3 grid gap-x-8 gap-y-4 @3xl:grid-cols-3">
       <li v-for="g in goals" :key="g.id">
         <div class="flex items-baseline justify-between gap-3">
           <AppText size="14" weight="medium" class-list="line-clamp-2">{{ g.description }}</AppText>
@@ -28,7 +28,7 @@ const dateLabel = (iso: string | null) => (iso ? `by ${new Date(iso).toLocaleDat
     </ul>
     <template v-else>
       <AppText size="14" color="neutral-400" class-list="mt-3">A goal gives your practice a direction.</AppText>
-      <AppButton variant="secondary" size="36" radius="8" to="/dashboard/goals" text="Set a goal" icon="Add" :icon-config="{ size: 16 }" class-list="mt-3 w-full" />
+      <AppButton variant="secondary" size="36" radius="8" to="/dashboard/goals" text="Set a goal" icon="Add" :icon-config="{ size: 16 }" class-list="mt-3 w-full @3xl:w-fit" />
     </template>
   </section>
 </template>

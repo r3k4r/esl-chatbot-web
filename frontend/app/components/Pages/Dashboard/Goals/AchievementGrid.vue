@@ -1,167 +1,55 @@
 <script setup lang="ts">
-import type { Goal } from '~/common/model/goal'
+import type { Achievement } from '~/common/types/achievement-types'
 
-const props = defineProps<{
-  goals: Goal[]
-  streak?: number
-  totalStudyMinutes?: number
-  totalSessions?: number
-  totalWords?: number
-}>()
+// The learner's badges: the one they are closest to in front, the others beside it.
+const props = defineProps<{ achievements: Achievement[]; next: Achievement | null; loading?: boolean }>()
+const emit = defineEmits<{ retry: [] }>()
 
-interface Achievement {
-  id: string
-  title: string
-  description: string
-  icon: string
-  earned: boolean
-  progress: number // 0–100
-}
-
-const achievements = computed((): Achievement[] => {
-  const completedCount = props.goals.filter((g) => g.status === 'COMPLETED').length
-  const activeCount = props.goals.filter((g) => g.status === 'ACTIVE').length
-  const streak = props.streak ?? 0
-  const studyHours = Math.round((props.totalStudyMinutes ?? 0) / 60)
-  const sessions = props.totalSessions ?? 0
-  const words = props.totalWords ?? 0
-
-  return [
-    {
-      id: 'week-streak',
-      title: '7-day streak',
-      description: '7 days in a row',
-      icon: 'Flash',
-      earned: streak >= 7,
-      progress: Math.min(100, Math.round((streak / 7) * 100)),
-    },
-    {
-      id: 'month-streak',
-      title: 'Month warrior',
-      description: '30 days in a row',
-      icon: 'Cup',
-      earned: streak >= 30,
-      progress: Math.min(100, Math.round((streak / 30) * 100)),
-    },
-    {
-      id: 'chatterbox',
-      title: 'Chatterbox',
-      description: '100 sessions',
-      icon: 'Messages',
-      earned: sessions >= 100,
-      progress: Math.min(100, Math.round((sessions / 100) * 100)),
-    },
-    {
-      id: 'polyglot',
-      title: 'Polyglot',
-      description: '1 000 words',
-      icon: 'Book1',
-      earned: words >= 1000,
-      progress: Math.min(100, Math.round((words / 1000) * 100)),
-    },
-    {
-      id: 'dedicated',
-      title: 'Dedication',
-      description: '100 hours',
-      icon: 'Clock',
-      earned: studyHours >= 100,
-      progress: Math.min(100, Math.round((studyHours / 100) * 100)),
-    },
-    {
-      id: 'goal-crusher',
-      title: 'Goal crusher',
-      description: '5 goals done',
-      icon: 'Flag',
-      earned: completedCount >= 5,
-      progress: Math.min(100, Math.round((completedCount / 5) * 100)),
-    },
-  ]
-})
-
-const earnedCount = computed(() => achievements.value.filter((a) => a.earned).length)
+const others = computed(() => props.achievements.filter((a) => a.id !== props.next?.id))
+const earned = computed(() => props.achievements.filter((a) => a.earned).length)
 </script>
 
 <template>
-  <div class="dash-card p-5 animate-card-enter" style="--delay:320ms">
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-5">
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.18em] text-text-muted font-semibold font-poppins">Achievements</p>
-        <p class="mt-0.5 text-[13px] text-text-body font-poppins">
-          <span class="text-brand-primary font-semibold">{{ earnedCount }}</span>
-          <span class="text-text-muted"> of {{ achievements.length }} unlocked</span>
-        </p>
-      </div>
-      <!-- Overall progress bar -->
-      <div class="w-28">
-        <div class="h-1.5 rounded-full bg-surface-raised overflow-hidden">
-          <div
-            class="h-full bg-linear-to-r from-brand-primary to-brand-accent rounded-full transition-all duration-700"
-            :style="`width:${Math.round((earnedCount / achievements.length) * 100)}%`"
-          />
-        </div>
-        <p class="text-[10px] text-text-subtle text-right mt-1 font-mono">
-          {{ Math.round((earnedCount / achievements.length) * 100) }}%
-        </p>
-      </div>
+  <UiSkeleton v-if="loading && !achievements.length" class="h-90 rounded-xl md-lg:h-54" />
+
+  <section v-else aria-labelledby="achievements-title" class="dash-card @container overflow-hidden animate-card-enter" style="--delay:60ms">
+    <div v-if="!achievements.length" role="alert" class="flex flex-wrap items-center justify-between gap-3 p-5">
+      <AppText id="achievements-title" size="14" color="neutral-600">Your badges didn't load. They are safe.</AppText>
+      <AppButton variant="secondary" size="36" radius="8" text="Try again" @click="emit('retry')" />
     </div>
 
-    <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div
-        v-for="(a, i) in achievements"
-        :key="a.id"
-        :class="[
-          'p-4 rounded-xl border text-center relative overflow-hidden animate-card-enter transition-all duration-200',
-          a.earned
-            ? 'bg-linear-to-br from-brand-primary/10 to-transparent border-brand-primary/25 hover:-translate-y-0.5'
-            : 'bg-surface-raised/50 border-border-inner',
-        ]"
-        :style="`--delay:${400 + i * 60}ms`"
-      >
-        <!-- Glow for earned -->
-        <div
-          v-if="a.earned"
-          class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-brand-primary/20 blur-xl pointer-events-none"
-        />
-
-        <!-- Icon -->
-        <div
-          :class="[
-            'w-10 h-10 mx-auto rounded-full flex items-center justify-center relative',
-            a.earned
-              ? 'bg-brand-primary shadow-[0_4px_12px_rgba(245,158,11,0.35)]'
-              : 'bg-surface-well',
-          ]"
-        >
-          <AppIconsax
-            :name="a.icon as any"
-            :color="a.earned ? '#000' : 'var(--color-text-subtle)'"
-            :size="16"
-          />
-          <!-- Lock overlay for unearned -->
-          <div
-            v-if="!a.earned"
-            class="absolute inset-0 flex items-end justify-end pr-0.5 pb-0.5"
-          >
-            <AppIconsax name="Lock" color="var(--color-text-subtle)" :size="9" />
-          </div>
+    <div v-else class="@3xl:flex">
+      <!-- Next badge -->
+      <div v-if="next" class="next flex items-center gap-5 px-5 py-4 @lg:py-5 @3xl:w-80 @3xl:shrink-0 @3xl:px-6" :style="`--hue:${next.hue}`">
+        <PagesDashboardGoalsAchievementMedal :badge="next" large />
+        <div class="min-w-0">
+          <AppText size="14" weight="medium" color="neutral-600">Next badge</AppText>
+          <AppText size="20" weight="semibold" color="brand-ink" class-list="mt-0.5 leading-tight">{{ next.title }}</AppText>
+          <AppText size="14" color="neutral-600" class-list="mt-1.5 tabular-nums">{{ next.amount }}</AppText>
         </div>
+      </div>
 
-        <p :class="['mt-2 text-[12px] font-semibold font-poppins', a.earned ? 'text-text-heading' : 'text-text-muted']">
-          {{ a.title }}
-        </p>
-        <p class="text-[10px] text-text-subtle font-poppins mt-0.5">{{ a.description }}</p>
-
-        <!-- Progress bar for unearned -->
-        <div v-if="!a.earned" class="mt-2.5 h-1 rounded-full bg-surface-well overflow-hidden">
-          <div
-            class="h-full bg-brand-primary/50 rounded-full animate-fill-bar"
-            :style="`width:${a.progress}%; --delay:${600 + i * 60}ms`"
-          />
+      <!-- The rest -->
+      <div class="min-w-0 flex-1 p-5 @3xl:px-6">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="achievements-title"><AppText size="16" weight="semibold" color="brand-ink">Achievements</AppText></h2>
+          <AppText size="14" color="neutral-600" class-list="tabular-nums">{{ earned }} of {{ achievements.length }} earned</AppText>
         </div>
-        <p v-if="!a.earned" class="text-[9px] text-text-subtle font-mono mt-0.5">{{ a.progress }}%</p>
+        <ul class="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-4 @lg:gap-y-5">
+          <li v-for="a in others" :key="a.id" class="flex w-[calc((100%-1rem)/3)] flex-col items-center text-center @lg:w-auto @lg:flex-1">
+            <PagesDashboardGoalsAchievementMedal :badge="a" />
+            <AppText size="14" weight="semibold" color="brand-ink" class-list="mt-2 leading-snug">{{ a.title }}</AppText>
+            <AppText size="14" color="neutral-600" class-list="mt-0.5 leading-snug tabular-nums">
+              <span v-if="a.earned" class="sr-only">Earned: </span>{{ a.amount }}
+            </AppText>
+          </li>
+        </ul>
       </div>
     </div>
-  </div>
+  </section>
 </template>
+
+<style scoped>
+/* A light wash in the badge's own colour, on both themes. */
+.next { background: color-mix(in oklab, oklch(0.7 0.16 var(--hue)) 11%, var(--surface-card)); }
+</style>

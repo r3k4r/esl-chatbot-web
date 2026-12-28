@@ -2,7 +2,7 @@ import { toast } from 'vue-sonner'
 import { useAuthStore } from '~~/stores/auth'
 import { useSessions } from '~/composables/useSessions'
 import { useLiveAudio } from '~/composables/useLiveAudio'
-import { LIVE_IN_RATE, bytesToBase64, joinPcm, trimQuiet } from '~/lib/pcm'
+import { LIVE_IN_RATE, asksForSlow, bytesToBase64, joinPcm, trimQuiet } from '~/lib/pcm'
 import type { SessionUsage } from '~/common/types/chat-types'
 import type { CallLock, CallPhase, CallSpeaker, VoiceTurn } from '~/common/types/voice-types'
 
@@ -92,7 +92,10 @@ export function useLiveCall() {
     if (m.goAway) toast.message('The call will end in a moment.')
     const c = m.serverContent
     if (!c) return
-    if (c.inputTranscription?.text) learnerCaption.value += c.inputTranscription.text
+    if (c.inputTranscription?.text) {
+      learnerCaption.value += c.inputTranscription.text
+      if (asksForSlow(learnerCaption.value)) audio.setSlow(true)
+    }
     if (c.modelTurn?.parts?.length) {
       if (!tutorReplying) { // a new reply: what the learner said before it is their answer
         tutorReplying = true
@@ -104,7 +107,7 @@ export function useLiveCall() {
     }
     if (c.outputTranscription?.text) tutorCaption.value += c.outputTranscription.text
     if (c.interrupted) audio.flush()
-    if (c.turnComplete) finishExchange()
+    if (c.turnComplete) { audio.finish(); finishExchange() }
   }
 
   function finishExchange() {
@@ -131,6 +134,7 @@ export function useLiveCall() {
       if (res.success && res.data?.data) {
         turn.evaluation = res.data.data.evaluation
         turn.pronunciation = pronunciationAvailable.value ? res.data.data.pronunciation : null
+        if (res.data.data.slow !== null) audio.setSlow(res.data.data.slow)
         if (usage.value) usage.value.messagesToday += 1
         if (res.data.data.remainingMessages === 0) {
           toast.message("That was today's last free message. See you tomorrow, or upgrade for more.")
@@ -215,7 +219,8 @@ export function useLiveCall() {
       refreshUsage()
       return
     }
-    const { sessionId: id, token, model } = res.data.data
+    const { sessionId: id, token, model, slow } = res.data.data
+    audio.setSlow(slow)
     sessionId = id
     if (usage.value) usage.value.sessionsToday += 1
 

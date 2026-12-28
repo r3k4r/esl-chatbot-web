@@ -97,4 +97,10 @@ export interface LearnerStat {
   value: string
   sub: string
   icon: SvgBasedIconName
+  /** Section colour (SECTION_HUES) */
+  hue: number
+  /** 0 to 100 */
+  progress?: number
+  /** The way to get a first number */
+  action?: { text: string; to: string }
 }

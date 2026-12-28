@@ -1,4 +1,6 @@
 import type { DashboardOverviewData, LearnerNextStep, LearnerStat } from '~/common/types/dashboard-overview-types'
+import { CEFR_LEVELS, optionLabel } from '~/common/data/profile-options'
+import { SECTION_HUES } from '~/common/data/section-hues'
 import { formatMinutes, skillBand } from '~/lib/progress'
 
 const DAY = 86_400_000
@@ -64,20 +66,26 @@ export function learnerNextStep(d: DashboardOverviewData, now = Date.now()): Lea
 export function learnerStats(d: DashboardOverviewData): LearnerStat[] {
   const { vocab, week, skills } = d
   const level = skills.level ?? skills.selfLevel
+  const levelName = level ? optionLabel(CEFR_LEVELS, level)?.split(' · ')[1] : null
   return [
-    { label: 'Words mastered', value: vocab.mastered.toLocaleString(), sub: `${vocab.total} saved · ${vocab.addedThisWeek} new this week`, icon: 'Book1' },
-    { label: 'Practice this week', value: formatMinutes(week.minutes), sub: `Goal ${formatMinutes(week.weeklyGoalMinutes)}`, icon: 'Clock' },
+    { label: 'Words mastered', value: vocab.mastered.toLocaleString(), sub: `${vocab.total} saved · ${vocab.addedThisWeek} new this week`, icon: 'Book1', hue: SECTION_HUES.vocab,
+      ...(!vocab.mastered && { action: vocab.total ? { text: 'Review words', to: '/dashboard/vocab' } : { text: 'Learn your first word', to: '/dashboard/chat' } }) },
+    { label: 'Practice this week', value: formatMinutes(week.minutes), sub: `Goal ${formatMinutes(week.weeklyGoalMinutes)}`, icon: 'Clock', hue: SECTION_HUES.time,
+      progress: Math.min(100, Math.round((week.minutes / Math.max(1, week.weeklyGoalMinutes)) * 100)) },
     {
       label: 'Speaking',
-      value: skills.speaking ? String(Math.round(skills.speaking)) : '–',
+      value: skills.speaking ? String(Math.round(skills.speaking)) : 'Not yet',
       sub: skills.speaking ? `${skillBand(skills.speaking).label} · ${skills.basedOnSpoken} spoken messages` : 'Try a voice chat to get a score',
       icon: 'Microphone2',
+      hue: SECTION_HUES.voice,
+      ...(!skills.speaking && { action: { text: 'Start speaking', to: '/dashboard/voice' } }),
     },
     {
       label: 'Level',
-      value: level ?? '–',
-      sub: skills.targetLevel ? `Aiming for ${skills.targetLevel}` : skills.level ? 'From your recent chats' : 'Shows after a few chats',
+      value: level ?? 'Not yet',
+      sub: [levelName, skills.targetLevel ? `aiming for ${skills.targetLevel}` : skills.level && 'from your recent chats'].filter(Boolean).join(' · ') || 'Shows after a few chats',
       icon: 'Teacher',
+      hue: SECTION_HUES.level,
     },
   ]
 }

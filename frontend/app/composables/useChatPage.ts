@@ -292,6 +292,15 @@ export function useChatPage() {
     }
   }
 
+  /** Types out the last bubble's reply, then says which words it added to the flashcards. */
+  async function revealReply(text: string, newWords?: string[]) {
+    const bubble = messages.value.at(-1)
+    await streamReveal(messages.value.length - 1, text)
+    if (!bubble || !newWords?.length) return
+    bubble.newWords = newWords
+    if (messages.value.at(-1) === bubble) scrollBottom()
+  }
+
   // ─── Session helpers ──────────────────────────────────────────────────────
   async function ensureSession(): Promise<string | null> {
     if (activeSessionId.value) return activeSessionId.value
@@ -428,7 +437,7 @@ export function useChatPage() {
     messageEntities.value.push(aiApi)
     messages.value.push({ who: 'ai', text: '', time: fmtTime(aiApi.createdAt) })
     thinking.value = false
-    await streamReveal(messages.value.length - 1, aiText)
+    await revealReply(aiText, payload.newWords)
 
     if (userMessageCount.value === limits.value.messagesPerSessionSoft) {
       const left = limits.value.messagesPerSessionHard - userMessageCount.value
@@ -566,9 +575,7 @@ export function useChatPage() {
         // audioBase64 arrives separately via onTts — push placeholder, fill it in onTts
         messages.value.push({ who: 'ai', text: '', time: fmtTime(aiApi.createdAt), type: 'VOICE' })
 
-        nextTick(async () => {
-          await streamReveal(messages.value.length - 1, aiText)
-        })
+        nextTick(() => revealReply(aiText, result.newWords))
 
         loadSessions()
       },
@@ -577,7 +584,7 @@ export function useChatPage() {
         for (let i = messages.value.length - 1; i >= 0; i--) {
           const msg = messages.value[i]
           if (msg && msg.who === 'ai' && msg.type === 'VOICE') {
-            messages.value[i] = { who: msg.who, text: msg.text, time: msg.time, type: 'VOICE', audioBase64 }
+            msg.audioBase64 = audioBase64
             break
           }
         }

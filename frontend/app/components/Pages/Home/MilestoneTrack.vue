@@ -75,14 +75,14 @@ function go(i: number) {
 
 <template>
   <section ref="root" class="relative bg-brand-ink text-neutral-50" :style="{ height: `${100 + (n - 1) * 70}vh` }">
-    <div class="sticky top-0 flex h-screen flex-col overflow-hidden pt-24">
+    <div class="sticky top-0 flex h-screen flex-col overflow-hidden pt-[calc(64px+32*var(--fit))]">
       <div class="container-lg layout-padding-lg">
         <slot name="header" />
         <p class="sr-only" aria-live="polite">{{ counter(active + 1, n) }}</p>
       </div>
 
       <!-- The timeline -->
-      <div class="relative min-h-[420px] flex-1">
+      <div class="relative min-h-0 flex-1">
         <div class="absolute inset-y-0 start-0 will-change-transform" :style="trackStyle">
           <span class="absolute inset-x-0 top-1/2 h-px bg-neutral-50/15" aria-hidden="true" />
           <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-px origin-left bg-brand-primary rtl:origin-right" aria-hidden="true"
@@ -92,37 +92,37 @@ function go(i: number) {
 
           <div v-for="(s, i) in steps" :key="i" class="absolute top-1/2" :style="{ insetInlineStart: `${x(i)}px` }">
             <!-- Node -->
-            <span class="absolute -start-7 -top-7 grid size-14 place-items-center rounded-full border-2 bg-brand-ink transition-colors duration-500"
+            <span class="absolute -start-[calc(28*var(--fit))] -top-[calc(28*var(--fit))] grid size-[calc(56*var(--fit))] place-items-center rounded-full border-2 bg-brand-ink transition-colors duration-500"
               :class="reached(i) ? 'border-brand-primary' : 'border-neutral-50/20'" aria-hidden="true">
               <span class="size-4 rounded-full transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 :class="reached(i) ? 'scale-100 bg-brand-primary' : 'scale-50 bg-neutral-50/30'" />
             </span>
             <!-- Step number, on the other side of the line from the note -->
             <span class="absolute -start-7 w-14 text-center font-poppins text-[15px] font-semibold tabular-nums transition-colors duration-500"
-              :class="[i % 2 ? 'bottom-10' : 'top-10', reached(i) ? 'text-brand-primary' : 'text-neutral-50/40']">
+              :class="[i % 2 ? 'bottom-[calc(40*var(--fit))]' : 'top-[calc(40*var(--fit))]', reached(i) ? 'text-brand-primary' : 'text-neutral-50/40']">
               {{ String(i + 1).padStart(2, '0') }}
             </span>
             <!-- Stem, drawn out of the node toward the note -->
-            <span class="absolute start-0 h-10 w-0.5 -translate-x-px bg-brand-primary rtl:translate-x-px"
-              :class="i % 2 ? 'top-7 origin-top' : 'bottom-7 origin-bottom'" :style="{ transform: `scaleY(${reveal(i)})` }" aria-hidden="true" />
+            <span class="absolute start-0 h-[calc(40*var(--fit))] w-0.5 -translate-x-px bg-brand-primary rtl:translate-x-px"
+              :class="i % 2 ? 'top-[calc(28*var(--fit))] origin-top' : 'bottom-[calc(28*var(--fit))] origin-bottom'" :style="{ transform: `scaleY(${reveal(i)})` }" aria-hidden="true" />
             <!-- Note -->
-            <div class="absolute -start-7 w-[min(440px,30vw)] rounded-2xl border bg-neutral-50/[0.04] p-6 transition-colors duration-500"
-              :class="[i % 2 ? 'top-[5.25rem]' : 'bottom-[5.25rem]', i === active ? 'border-brand-primary/50' : 'border-neutral-50/10']"
+            <div class="absolute -start-[calc(28*var(--fit))] w-110 rounded-2xl border bg-neutral-50/[0.04] p-[calc(24*var(--fit))] transition-colors duration-500"
+              :class="[i % 2 ? 'top-[calc(84*var(--fit))]' : 'bottom-[calc(84*var(--fit))]', i === active ? 'border-brand-primary/50' : 'border-neutral-50/10']"
               :style="{ opacity: reveal(i), transform: `scale(${0.96 + 0.04 * reveal(i)})` }">
               <div class="flex items-center gap-3">
-                <span v-if="s.icon" class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-primary/15 text-brand-primary">
+                <span v-if="s.icon" class="grid size-[calc(40*var(--fit))] shrink-0 place-items-center rounded-xl bg-brand-primary/15 text-brand-primary">
                   <Icon :icon="s.icon" width="20" />
                 </span>
-                <p class="font-poppins text-[clamp(20px,1.7vw,26px)] font-semibold leading-tight tracking-[-0.01em]">{{ s.title }}</p>
+                <p class="font-poppins text-[length:max(18px,min(clamp(20px,1.7vw,26px),calc(26*var(--fit))))] font-semibold leading-tight tracking-[-0.01em]">{{ s.title }}</p>
               </div>
-              <p class="mt-3 font-poppins text-[16px] leading-[1.6] text-neutral-50/65">{{ s.text }}</p>
+              <p class="mt-[calc(12*var(--fit))] font-poppins text-[length:max(15px,calc(16*var(--fit)))] leading-[1.6] text-neutral-50/65">{{ s.text }}</p>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Navigator: every step, the current one magnified -->
-      <nav class="container-lg layout-padding-lg pb-10" :aria-label="counter(active + 1, n)">
+      <nav class="container-lg layout-padding-lg pb-[calc(40*var(--fit))]" :aria-label="counter(active + 1, n)">
         <ol class="relative flex justify-between">
           <span class="absolute inset-x-[7%] top-[11px] h-px bg-neutral-50/15" aria-hidden="true" />
           <span class="absolute inset-x-[7%] top-[11px] h-px origin-left bg-brand-primary rtl:origin-right" aria-hidden="true"

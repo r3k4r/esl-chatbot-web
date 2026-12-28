@@ -1,5 +1,5 @@
 <template>
-  <section id="features" class="bg-neutral-50 py-28 sm:py-32">
+  <section id="features" class="bg-neutral-50 py-28 sm:py-32 md-lg:py-[calc(128*var(--fit))]">
     <div class="container-lg layout-padding-lg">
       <LayoutsSectionHeader
         :eyebrow="t('features.eyebrow')"
@@ -9,7 +9,7 @@
         description-class="max-w-xl"
       />
 
-      <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="mt-14 md-lg:mt-[calc(56*var(--fit))] grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- The whole card opens the feature's page; "Learn more" is always shown, since phones have no hover. -->
         <AppLink
           v-for="feature in features"

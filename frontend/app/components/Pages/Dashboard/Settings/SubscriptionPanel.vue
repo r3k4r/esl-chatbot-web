@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { toast } from 'vue-sonner'
 import type {
   InitiateFibResult,
   PlanId,
@@ -7,7 +6,7 @@ import type {
   IntervalMonths,
   UserSubscriptionDetail,
 } from '~/common/types/subscription-types'
-import { PLAN_META, PLAN_PRICES_IQD, INTERVAL_LABELS } from '~/common/types/subscription-types'
+import { PLAN_PRICES_IQD } from '~/common/types/subscription-types'
 import { useAuthStore } from '~~/stores/auth'
 
 const props = defineProps<{
@@ -18,6 +17,9 @@ const emit = defineEmits<{ refreshed: [] }>()
 
 const authStore = useAuthStore()
 const { initiateFib, getPendingFib, cancelFib, cancelFibById } = useSubscription()
+const {
+  t, number, percent, money, date, planName, planFeatures, interval, intervalShort, serverText, notify,
+} = useBillingText()
 
 // ─── Derived state ────────────────────────────────────────────────────────────
 
@@ -29,11 +31,6 @@ const isCashProvider= computed(() => props.subscription?.paymentProvider === 'CA
 const periodEnd     = computed(() => props.subscription?.currentPeriodEnd ?? null)
 // Cancelled but still paid up — plan keeps working until periodEnd, no refund.
 const isCancelling  = computed(() => props.subscription?.cancelAtPeriodEnd === true)
-
-function fmtDate(iso: string | null) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('en-IQ', { year: 'numeric', month: 'short', day: 'numeric' })
-}
 
 // ─── Upgrade form state ───────────────────────────────────────────────────────
 
@@ -62,7 +59,7 @@ async function loadPending() {
   // actually completed activates during this call and comes back null with a
   // confirmation message (exact prefix is a contract with getPendingFibHandler).
   if (res.success && !pendingPayment.value && res.message?.startsWith('Payment confirmed')) {
-    toast.success('Your payment was confirmed — your plan is now active.')
+    notify.success(t('toast.confirmed'))
     await authStore.fetchUser()
     emit('refreshed')
   }
@@ -85,25 +82,25 @@ async function cancelPending() {
   const res = await cancelFibById(id)
   cancellingPending.value = false
   if (!res.success) {
-    // 409 = the payment landed at FIB between opening the QR and pressing Cancel, so
+    // 409 = already cancelled, or the payment landed at FIB between opening the QR and pressing Cancel, so
     // the backend activated the plan instead of discarding it. That's good news, not
     // an error — clear the card and refresh so the new plan shows immediately.
     if ((res as any).status === 409) {
       pendingPayment.value = null
       paymentData.value = null
       paymentModal.value = false
-      toast.success(res.message || 'Your payment went through — your plan is now active.')
+      notify.success(t(res.message?.includes('already went through') ? 'toast.confirmed' : 'toast.pendingCancelled'))
       await authStore.fetchUser()
       emit('refreshed')
       return
     }
-    toast.error(res.message || 'Could not cancel the pending payment.')
+    notify.error(serverText(res.message, (res as any).status === 503 ? 'toast.pendingUnreachable' : 'toast.pendingFailed'))
     return
   }
   pendingPayment.value = null
   paymentData.value = null
   paymentModal.value = false
-  toast.success('Pending payment cancelled. You can start a new one.')
+  notify.success(t('toast.pendingCancelled'))
 }
 
 const UPGRADEABLE_PLANS: Array<'GOLD' | 'PREMIUM'> = ['GOLD', 'PREMIUM']
@@ -114,16 +111,9 @@ const selectedPrice = computed(() =>
 )
 
 // Savings badge: compare to 1-month × interval
-const savings = computed(() => {
-  const monthly = PLAN_PRICES_IQD[selectedPlan.value][1]
-  const actual  = PLAN_PRICES_IQD[selectedPlan.value][selectedInterval.value]
-  const full    = monthly * selectedInterval.value
-  if (full <= actual) return null
-  return Math.round(((full - actual) / full) * 100)
-})
-
-function fmtIQD(n: number) {
-  return n.toLocaleString('en-IQ') + ' IQD'
+function savings(months: IntervalMonths) {
+  const full = PLAN_PRICES_IQD[selectedPlan.value][1] * months
+  return Math.round(((full - PLAN_PRICES_IQD[selectedPlan.value][months]) / full) * 100)
 }
 
 // ─── Plan-change preview ──────────────────────────────────────────────────────
@@ -163,26 +153,13 @@ const pendingChange = computed<{ changeType: PlanChangeType; carryOverDays: numb
   return { changeType, carryOverDays }
 })
 
-const sectionTitle = computed(() => {
-  switch (pendingChange.value.changeType) {
-    case 'RENEWAL':   return 'Renew your plan'
-    case 'DOWNGRADE': return 'Change your plan'
-    case 'UPGRADE':   return 'Upgrade your plan'
-    default:          return 'Choose your plan'
-  }
-})
-
-const ctaText = computed(() => {
-  if (initiating.value) return 'Preparing payment…'
-  const name = PLAN_META[selectedPlan.value].name
-  switch (pendingChange.value.changeType) {
-    case 'UPGRADE':   return `Upgrade to ${name}`
-    case 'DOWNGRADE': return `Switch to ${name}`
-    // Extending the same plan is allowed — the remaining days stack on top.
-    case 'RENEWAL':   return `Add another ${INTERVAL_LABELS[selectedInterval.value].toLowerCase()}`
-    default:          return `Subscribe to ${name}`
-  }
-})
+// RENEWAL = extending the same plan, which is allowed: the remaining days stack on top.
+const ctaText = computed(() => initiating.value
+  ? t('choose.preparing')
+  : t(`choose.buttons.${pendingChange.value.changeType}`, {
+      plan: planName(selectedPlan.value),
+      interval: interval(selectedInterval.value),
+    }))
 
 // ─── Actions ─────────────────────────────────────────────────────────────────
 
@@ -198,18 +175,19 @@ async function handleSubscribe() {
       // payment for the SAME plan had gone through — that's good news, not an error.
       if (res.message?.includes('just confirmed')) {
         pendingPayment.value = null
-        toast.success(res.message)
+        notify.success(serverText(res.message, 'toast.confirmed'))
         await authStore.fetchUser()
         emit('refreshed')
         return
       }
       // A payment for a different plan is already waiting — surface it instead of
       // dead-ending, so the user can resume or clear it.
-      if ((res.data as any)?.pendingFib) await loadPending()
-      toast.error(res.message || 'You already have an active subscription.')
+      const otherWaiting = !!(res.data as any)?.pendingFib
+      if (otherWaiting) await loadPending()
+      notify.error(serverText(res.message, otherWaiting ? 'toast.pendingOther' : 'toast.alreadyActive'))
     }
-    else if (status === 503) toast.error('FIB payment is not configured yet. Contact support.')
-    else toast.error(res.message || 'Could not initiate payment.')
+    else if (status === 503) notify.error(t('toast.notConfigured'))
+    else notify.error(serverText(res.message, 'toast.startFailed'))
     return
   }
   const payment: InitiateFibResult = (res.data as any)?.data ?? (res.data as any)
@@ -227,10 +205,10 @@ async function handleCancel() {
   showCancelConfirm.value = false
 
   if (!res.success) {
-    toast.error(res.message || 'Could not cancel subscription.')
+    notify.error(serverText(res.message, 'toast.cancelFailed'))
     return
   }
-  toast.success('Subscription cancelled. You will keep access until the end of your billing period.')
+  notify.success(t('toast.cancelled'))
   await authStore.fetchUser()
   emit('refreshed')
 }
@@ -278,25 +256,25 @@ const planBadgeStyle = computed(() => {
           </div>
           <div>
             <AppText size="14" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">
-              Current plan
+              {{ t('current.title') }}
             </AppText>
             <AppText size="14" :style="`color:var(--text-muted)`">
-              {{ isActive ? 'Active subscription' : 'No active subscription' }}
+              {{ isActive ? t('current.active') : t('current.none') }}
             </AppText>
           </div>
         </div>
         <span
-          class="text-[13px] font-bold uppercase tracking-wide px-3 py-1 rounded-md font-poppins"
+          class="text-[13px] font-bold uppercase ltr:tracking-wide px-3 py-1 rounded-md font-poppins"
           :style="planBadgeStyle"
         >
-          {{ PLAN_META[currentPlan].name }}
+          {{ planName(currentPlan) }}
         </span>
       </div>
 
       <!-- Features grid -->
       <div class="grid grid-cols-2 gap-2 mb-4">
-        <div v-for="feat in PLAN_META[currentPlan].features" :key="feat" class="flex items-center gap-2">
-          <AppIconsax name="TickCircle" color="var(--color-brand-primary)" :size="16" />
+        <div v-for="feat in planFeatures(currentPlan)" :key="feat" class="flex items-center gap-2">
+          <AppIconsax name="TickCircle" color="var(--color-brand-primary)" :size="16" class="shrink-0" />
           <AppText size="14" :style="`color:var(--text-body)`">{{ feat }}</AppText>
         </div>
       </div>
@@ -306,19 +284,19 @@ const planBadgeStyle = computed(() => {
         <div style="height:1px;background:var(--border-inner);margin-bottom:1rem" />
         <div class="flex items-center justify-between mb-4">
           <div>
-            <AppText size="13" :uppercase="true" class-list="tracking-widest block" :style="`color:var(--text-subtle)`">
-              Renews / expires
+            <AppText size="13" :uppercase="true" class-list="ltr:tracking-widest block" :style="`color:var(--text-subtle)`">
+              {{ t('current.renews') }}
             </AppText>
             <AppText size="13" weight="semibold" :style="`color:var(--text-heading)`">
-              {{ fmtDate(periodEnd) }}
+              {{ date(periodEnd) }}
             </AppText>
           </div>
-          <div class="text-right">
-            <AppText size="13" :uppercase="true" class-list="tracking-widest block" :style="`color:var(--text-subtle)`">
-              Provider
+          <div class="text-end">
+            <AppText size="13" :uppercase="true" class-list="ltr:tracking-widest block" :style="`color:var(--text-subtle)`">
+              {{ t('current.provider') }}
             </AppText>
             <AppText size="13" weight="semibold" :style="`color:var(--text-heading)`">
-              {{ isCashProvider ? 'Admin (Cash)' : isFibProvider ? 'FIB Bank' : '—' }}
+              {{ isCashProvider ? t('current.admin') : isFibProvider ? t('fibBank') : '-' }}
             </AppText>
           </div>
         </div>
@@ -332,11 +310,10 @@ const planBadgeStyle = computed(() => {
           <AppIconsax name="InfoCircle" color="var(--status-blocked-text)" :size="16" class="mt-0.5 shrink-0" />
           <div>
             <AppText size="13" weight="semibold" class-list="block" :style="`color:var(--status-blocked-text)`">
-              Cancelled — active until {{ fmtDate(periodEnd) }}
+              {{ t('current.cancelledUntil', { date: date(periodEnd) }) }}
             </AppText>
             <AppText size="14" class-list="block mt-0.5" :style="`color:var(--text-muted)`">
-              You won't be charged again. You keep every {{ PLAN_META[currentPlan].name }} feature until
-              then, and move to the Free plan afterwards.
+              {{ t('current.cancelledNote', { plan: planName(currentPlan) }) }}
             </AppText>
           </div>
         </div>
@@ -347,7 +324,7 @@ const planBadgeStyle = computed(() => {
             <AppButton
               variant="secondary" size="32" radius="8"
               icon="CloseCircle" :icon-config="{ color: '#ef4444', size: 16 }"
-              text="Cancel subscription"
+              :text="t('current.cancel')"
               style="color:#ef4444"
               @click="showCancelConfirm = true"
             />
@@ -357,20 +334,20 @@ const planBadgeStyle = computed(() => {
             class="rounded-xl p-4 space-y-3"
             style="background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2)"
           >
-            <AppText size="13" weight="semibold" :style="`color:var(--text-heading)`">Cancel your subscription?</AppText>
+            <AppText size="13" weight="semibold" :style="`color:var(--text-heading)`">{{ t('current.confirmTitle') }}</AppText>
             <AppText size="14" :style="`color:var(--text-muted)`">
-              You'll keep access until {{ fmtDate(periodEnd) }}. This cannot be undone.
+              {{ t('current.confirmText', { date: date(periodEnd) }) }}
             </AppText>
             <div class="flex items-center gap-2">
               <AppButton
                 variant="secondary" size="32" radius="8"
-                text="Keep plan" class="flex-1"
+                :text="t('current.keep')" class="flex-1"
                 @click="showCancelConfirm = false"
               />
               <AppButton
                 variant="secondary" size="32" radius="8"
                 icon="Trash" :icon-config="{ color: '#ef4444', size: 16 }"
-                text="Yes, cancel" class="flex-1"
+                :text="t('current.confirm')" class="flex-1"
                 style="color:#ef4444;border-color:rgba(239,68,68,0.4)"
                 :loading="cancelling"
                 @click="handleCancel"
@@ -387,7 +364,7 @@ const planBadgeStyle = computed(() => {
         >
           <AppIconsax name="InfoCircle" color="var(--color-text-muted)" :size="14" />
           <AppText size="14" :style="`color:var(--text-muted)`">
-            This plan is managed by your admin. Contact support to make changes.
+            {{ t('current.cashNote') }}
           </AppText>
         </div>
       </template>
@@ -411,7 +388,7 @@ const planBadgeStyle = computed(() => {
     <template v-if="canBuy">
       <div class="dash-card p-5 space-y-5">
         <AppText size="14" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">
-          {{ sectionTitle }}
+          {{ t(`choose.titles.${pendingChange.changeType}`) }}
         </AppText>
 
         <!-- Carry-over notice: switching mid-period never wastes paid time -->
@@ -422,10 +399,11 @@ const planBadgeStyle = computed(() => {
         >
           <AppIconsax name="TickCircle" color="var(--color-brand-primary)" :size="16" class="mt-0.5 shrink-0" />
           <AppText size="13" :style="`color:var(--text-body)`">
-            Your remaining {{ currentPlan === 'FREE' ? '' : PLAN_META[currentPlan].name }} time is not lost —
-            it converts to about <strong>{{ pendingChange.carryOverDays }} extra
-            {{ pendingChange.carryOverDays === 1 ? 'day' : 'days' }}</strong>
-            of {{ PLAN_META[selectedPlan].name }}, added on top when your payment goes through.
+            <i18n-t keypath="billing.choose.carryOver" scope="global">
+              <template #plan>{{ planName(currentPlan) }}</template>
+              <template #days><strong>{{ t(pendingChange.carryOverDays === 1 ? 'choose.extraDay' : 'choose.extraDays', { count: number(pendingChange.carryOverDays) }) }}</strong></template>
+              <template #newPlan>{{ planName(selectedPlan) }}</template>
+            </i18n-t>
           </AppText>
         </div>
 
@@ -438,7 +416,7 @@ const planBadgeStyle = computed(() => {
             v-for="p in UPGRADEABLE_PLANS"
             :key="p"
             type="button"
-            class="relative flex flex-col gap-2 p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer"
+            class="relative flex flex-col gap-2 p-4 rounded-xl border text-start transition-all duration-200 cursor-pointer"
             :style="selectedPlan === p
               ? 'border-color:var(--color-brand-primary);background:rgba(245,158,11,0.05)'
               : 'border-color:var(--border-card);background:var(--surface-raised)'"
@@ -449,7 +427,7 @@ const planBadgeStyle = computed(() => {
                 size="13" weight="semibold"
                 :style="selectedPlan === p ? 'color:var(--color-brand-primary)' : 'color:var(--text-heading)'"
               >
-                {{ PLAN_META[p].name }}
+                {{ planName(p) }}
               </AppText>
               <div
                 class="size-4 rounded-full border-2 flex items-center justify-center transition-colors"
@@ -458,11 +436,10 @@ const planBadgeStyle = computed(() => {
                 <div v-if="selectedPlan === p" class="size-2 rounded-full" style="background:var(--color-brand-primary)" />
               </div>
             </div>
-            <AppText size="13" :style="`color:var(--text-muted)`">{{ PLAN_META[p].model }}</AppText>
             <ul class="space-y-1 mt-1">
-              <li v-for="f in PLAN_META[p].features.slice(0, 3)" :key="f" class="flex items-center gap-1.5">
+              <li v-for="f in planFeatures(p).slice(0, 3)" :key="f" class="flex items-center gap-1.5">
                 <AppIconsax
-                  name="TickCircle" :size="14"
+                  name="TickCircle" :size="16" class="shrink-0"
                   :color="selectedPlan === p ? 'var(--color-brand-primary)' : 'var(--color-text-subtle)'"
                 />
                 <AppText size="13" :style="`color:var(--text-muted)`">{{ f }}</AppText>
@@ -474,7 +451,7 @@ const planBadgeStyle = computed(() => {
         <!-- Interval selector -->
         <div>
           <AppText size="14" weight="semibold" class-list="block mb-2" :style="`color:var(--text-body)`">
-            Billing period
+            {{ t('choose.period') }}
           </AppText>
           <div class="grid grid-cols-4 gap-2">
             <button
@@ -487,14 +464,14 @@ const planBadgeStyle = computed(() => {
                 : 'border-color:var(--border-card);background:var(--surface-raised);color:var(--text-muted)'"
               @click="selectedInterval = m"
             >
-              {{ m }}mo
+              {{ intervalShort(m) }}
               <!-- savings badge -->
               <span
-                v-if="m > 1 && PLAN_PRICES_IQD[selectedPlan][1] * m > PLAN_PRICES_IQD[selectedPlan][m]"
-                class="absolute -top-2 -right-1 text-[11px] font-bold px-1.5 rounded-md"
+                v-if="savings(m) > 0"
+                class="absolute -top-2 -end-1 text-[11px] font-bold px-1.5 rounded-md"
                 style="background:var(--color-brand-primary);color:white"
               >
-                -{{ Math.round(((PLAN_PRICES_IQD[selectedPlan][1] * m - PLAN_PRICES_IQD[selectedPlan][m]) / (PLAN_PRICES_IQD[selectedPlan][1] * m)) * 100) }}%
+                <bdi dir="ltr">-{{ percent(savings(m)) }}</bdi>
               </span>
             </button>
           </div>
@@ -509,18 +486,18 @@ const planBadgeStyle = computed(() => {
           style="background:var(--surface-raised);border:1px solid var(--border-inner)"
         >
           <div>
-            <AppText size="13" :uppercase="true" class-list="tracking-[0.12em] block" :style="`color:var(--text-subtle)`">
-              Total
+            <AppText size="13" :uppercase="true" class-list="ltr:tracking-[0.12em] block" :style="`color:var(--text-subtle)`">
+              {{ t('choose.total') }}
             </AppText>
             <AppText size="20" weight="bold" :style="`color:var(--text-heading)`">
-              {{ fmtIQD(selectedPrice) }}
+              {{ money(selectedPrice) }}
             </AppText>
           </div>
-          <div class="text-right">
+          <div class="text-end">
             <AppText size="14" weight="medium" :style="`color:var(--text-muted)`">
-              {{ INTERVAL_LABELS[selectedInterval] }}
+              {{ interval(selectedInterval) }}
             </AppText>
-            <AppText size="13" :style="`color:var(--text-subtle)`">via FIB Bank</AppText>
+            <AppText size="13" :style="`color:var(--text-subtle)`">{{ t('choose.via') }}</AppText>
           </div>
         </div>
 
@@ -542,15 +519,16 @@ const planBadgeStyle = computed(() => {
         >
           <AppIconsax name="Refresh2" color="var(--color-text-muted)" :size="16" class="mt-0.5 shrink-0" />
           <AppText size="13" :style="`color:var(--text-body)`">
-            This subscription <strong>renews automatically</strong> every
-            {{ INTERVAL_LABELS[selectedInterval].toLowerCase() }} at {{ fmtIQD(selectedPrice) }},
-            until you turn renewal off. You can turn it off at any time from this page — you
-            keep your plan until the period you've paid for ends.
+            <i18n-t keypath="billing.choose.autoRenew" scope="global">
+              <template #renews><strong>{{ t('choose.autoRenewStrong') }}</strong></template>
+              <template #interval>{{ interval(selectedInterval) }}</template>
+              <template #price>{{ money(selectedPrice) }}</template>
+            </i18n-t>
           </AppText>
         </div>
 
         <AppText size="13" class-list="text-center block" :style="`color:var(--text-subtle)`">
-          Paid securely via FIB Bank · IQD only
+          {{ t('choose.secure') }}
         </AppText>
         </div>
         </div>

@@ -100,5 +100,6 @@ const goBack = () => {
                 <AppText size="12" color="white-50">{{ t('auth.panel.rights', { year }) }}</AppText>
             </div>
         </aside>
+        <LayoutsFloatingScrollbar />
     </div>
 </template>

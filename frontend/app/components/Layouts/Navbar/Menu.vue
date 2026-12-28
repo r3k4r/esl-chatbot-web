@@ -132,7 +132,7 @@ onUnmounted(() => {
               </nav>
 
               <div class="mt-6 flex items-center justify-between gap-4 border-t border-neutral-50/10 pt-6">
-                <LayoutsNavbarLanguageSwitcher />
+                <LayoutsNavbarLanguageSwitcher align="start" />
                 <SiteSwitcher />
               </div>
             </div>

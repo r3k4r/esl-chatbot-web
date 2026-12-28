@@ -33,7 +33,26 @@
   border-radius: 8px;
   color: var(--text-muted);
 }
+/* The Kurdish card is right-to-left */
+.tutelage-guide[dir="rtl"] .driver-popover-close-btn { right: auto; left: 10px; }
 .tutelage-guide .driver-popover-close-btn:hover { background: var(--surface-raised); color: var(--text-heading); }
+
+/* English / Kurdish, on the student guide's first card */
+.tutelage-guide .guide-languages { display: flex; gap: 8px; margin-top: 14px; }
+.tutelage-guide .guide-languages button {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--border-card);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tutelage-guide .guide-languages button:hover { background: var(--surface-raised); }
+.tutelage-guide .guide-languages button[aria-pressed="true"] { border-color: var(--color-brand-primary); background: var(--surface-well); color: var(--text-heading); font-weight: 600; }
+.tutelage-guide .guide-languages button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
 
 .tutelage-guide .driver-popover-footer { margin-top: 16px; gap: 8px; align-items: center; }
 .tutelage-guide .driver-popover-progress-text { font: 400 13px/1 inherit; color: var(--text-muted); }
@@ -44,7 +63,9 @@
   border-radius: 8px;
   background: var(--surface-raised);
   color: var(--text-body);
-  font: 500 14px/1 inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
   text-shadow: none;
 }
 .tutelage-guide .driver-popover-footer button:hover { background: var(--surface-well); color: var(--text-heading); }

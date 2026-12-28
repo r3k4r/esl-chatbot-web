@@ -1,6 +1,6 @@
 <template>
   <!-- The app's real path, from sign-up to progress. Desktop: pinned horizontal timeline;
-       phones and reduced motion (and the server render): vertical timeline. -->
+       phones, very short windows and reduced motion (and the server render): vertical timeline. -->
   <MilestoneTrack v-if="desktop" id="how" :steps="steps" :counter="counter">
     <template #header><HowItWorksHeader /></template>
   </MilestoneTrack>
@@ -17,7 +17,8 @@ import HowItWorksHeader from './HowItWorksHeader.vue'
 
 const { t } = useLocale()
 
-const wide = useMediaQuery('(min-width: 1024px)')
+// Pinned to the screen, so it needs the height too: a very short window gets the list, which scrolls.
+const wide = useMediaQuery('(min-width: 1024px) and (min-height: 560px)')
 const motion = usePreferredReducedMotion()
 const mounted = ref(false)
 onMounted(() => { mounted.value = true })

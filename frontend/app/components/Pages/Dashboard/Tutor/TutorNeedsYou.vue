@@ -3,7 +3,8 @@ import type { TutorDashboardData } from '~/common/types/tutor-types'
 import { daysAgo } from '~/lib/progress'
 
 // The tutor's to-do list across classes: work to review (oldest first), deadlines this week
-// with how many have handed in, and students who haven't practised for a week.
+// with how many have handed in, goals they gave that are reached or late (only when there are
+// any), and students who haven't practised for a week.
 const props = defineProps<{ needs: TutorDashboardData['needsYou'] }>()
 
 const taskLink = (classId: string, taskId: string) => `/dashboard/classes/${classId}/tasks/${taskId}`
@@ -12,7 +13,7 @@ const moreInactive = computed(() => props.needs.inactiveCount - props.needs.inac
 </script>
 
 <template>
-  <div class="grid gap-5 md-lg:grid-cols-3">
+  <div class="grid gap-5" :class="needs.goals?.length ? 'md:grid-cols-2 lg:grid-cols-4' : 'md-lg:grid-cols-3'">
     <section aria-labelledby="tutor-review" class="dash-card p-5">
       <div class="flex items-baseline justify-between gap-3">
         <AppText id="tutor-review" size="16" weight="semibold">To review</AppText>
@@ -45,6 +46,23 @@ const moreInactive = computed(() => props.needs.inactiveCount - props.needs.inac
         </li>
       </ul>
       <AppText v-else size="14" color="neutral-400" class-list="mt-3">No deadlines in the next 7 days.</AppText>
+    </section>
+
+    <section v-if="needs.goals?.length" aria-labelledby="tutor-goals" class="dash-card p-5">
+      <div class="flex items-baseline justify-between gap-3">
+        <AppText id="tutor-goals" size="16" weight="semibold">Goals to check</AppText>
+        <AppText size="14" color="neutral-400" class-list="tabular-nums">{{ needs.goals.length }}</AppText>
+      </div>
+      <ul class="mt-3 divide-y divide-border-inner">
+        <li v-for="g in needs.goals" :key="g.goalId">
+          <AppLink :to="`/dashboard/classes/${g.classId}/students/${g.userId}`" class="-mx-2 block rounded-lg px-2 py-2.5 hover:bg-surface-raised">
+            <AppText size="14" weight="medium" class-list="truncate">{{ g.studentName }}</AppText>
+            <AppText size="13" color="neutral-400" class-list="truncate">
+              {{ g.reached ? 'Target reached' : `Overdue at ${g.progress}%` }} · {{ g.description }}
+            </AppText>
+          </AppLink>
+        </li>
+      </ul>
     </section>
 
     <section aria-labelledby="tutor-inactive" class="dash-card p-5">

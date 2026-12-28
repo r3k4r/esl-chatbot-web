@@ -30,7 +30,7 @@ const {
       <div>
         <h1 class="text-[28px] font-semibold tracking-[-0.02em] text-brand-ink dark:text-white font-poppins">Vocabulary</h1>
         <p class="text-[14px] text-zinc-500 dark:text-zinc-400 mt-1 font-poppins">
-          <span class="text-brand-primary font-medium">{{ dueCount }} card{{ dueCount === 1 ? '' : 's' }}</span> due · spaced repetition
+          <span class="text-brand-primary font-medium">{{ dueCount }} card{{ dueCount === 1 ? '' : 's' }}</span> due · smart word review
         </p>
       </div>
     </div>

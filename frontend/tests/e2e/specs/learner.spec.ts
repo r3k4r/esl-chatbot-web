@@ -40,6 +40,7 @@ test.describe('AI chat', () => {
     expect((await sent).postDataJSON()).toEqual({ content: 'Can I have it with oat milk?', type: 'TEXT' })
     await expect(page.getByText('Can I have it with oat milk?')).toBeVisible()
     await expect(page.getByText('[mock AI] Nice sentence! Tell me more.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('link', { name: '2 words added to your flashcards: oat, perhaps' })).toHaveAttribute('href', '/dashboard/vocab')
     await expect(box).toHaveValue('')
   })
 
@@ -140,29 +141,6 @@ test.describe('Vocabulary', () => {
     expect((await review).postDataJSON()).toEqual({ quality: 3 })
   })
 
-  test('adds a word', async ({ page }) => {
-    await visit(page, '/dashboard/vocab')
-    await page.getByRole('button', { name: 'Add word' }).first().click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Word').fill('tenacious')
-    await dialog.getByLabel('Definition').fill('very determined')
-    const add = page.waitForRequest((r) => r.url().endsWith('/vocabulary') && r.method() === 'POST')
-    await dialog.getByRole('button', { name: 'Add word' }).click()
-    expect((await add).postDataJSON()).toMatchObject({ word: 'tenacious', definition: 'very determined' })
-    await expect(dialog).toBeHidden()
-  })
-
-  test('reports a duplicate word without closing the dialog', async ({ page }) => {
-    await visit(page, '/dashboard/vocab')
-    await page.getByRole('button', { name: 'Add word' }).first().click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Word').fill('resilient')
-    await dialog.getByLabel('Definition').fill('again')
-    await dialog.getByRole('button', { name: 'Add word' }).click()
-    await expect(page.getByText(/already in your vocabulary list/)).toBeVisible()
-    await expect(dialog).toBeVisible()
-  })
-
   test('searches the word list (debounced)', async ({ page }) => {
     await visit(page, '/dashboard/vocab')
     const searched = page.waitForRequest((r) => r.url().includes('/vocabulary?') && r.url().includes('search=cand'))
@@ -178,12 +156,24 @@ test.describe('Goals', () => {
     await expect(page.getByText('Hold a 5-minute conversation')).toBeVisible()
   })
 
+  test('leaves a goal from the teacher for the teacher to mark as done', async ({ page }) => {
+    await visit(page, '/dashboard/goals')
+    await expect(page.getByText('12 of 20 words. Your teacher marks it as done.')).toBeVisible()
+    await expect(page.getByText('From your teacher, Sarah Miller').first()).toBeVisible()
+    // Three goals, but only the student's own one has a menu
+    await expect(page.getByRole('button', { name: 'Goal actions' })).toHaveCount(1)
+  })
+
   test('filters by status', async ({ page }) => {
     await visit(page, '/dashboard/goals')
-    const filtered = page.waitForRequest((r) => r.url().includes('/goals?') && r.url().includes('status=COMPLETED'))
-    await page.getByRole('button', { name: 'Completed', exact: true }).click()
-    await filtered
+    await expect(page.getByText('1 of 6 earned')).toBeVisible()
+    await page.getByRole('button', { name: 'Completed 1' }).click()
+    await expect(page.getByText('Hold a 5-minute conversation')).toBeVisible()
     await expect(page.getByText('Learn 50 travel words')).toHaveCount(0)
+    // Regression: a filter used to change the counts and lock earned badges again
+    await page.getByRole('button', { name: 'Active 2' }).click()
+    await expect(page.getByText('1 of 5 goals done')).toBeVisible()
+    await expect(page.getByText('1 of 6 earned')).toBeVisible()
   })
 
   test('creates a goal', async ({ page }) => {
@@ -209,5 +199,36 @@ test.describe('Goals', () => {
     const deleted = page.waitForRequest((r) => r.url().endsWith('/goals/g1') && r.method() === 'DELETE')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
     await deleted
+  })
+})
+
+test.describe('dashboard guide', () => {
+  test('a student reads it in Kurdish while the dashboard stays English', async ({ page, loginAs }) => {
+    await loginAs('student')
+    const seen: string[] = []
+    page.on('request', (r) => { if (r.url().endsWith('/guide-seen')) seen.push(r.method()) })
+    await visit(page, '/dashboard?tour=1')
+    const card = page.locator('.driver-popover')
+    await expect(card).toContainText('Welcome to Tutelage AI')
+
+    await card.getByRole('button', { name: 'کوردی' }).click()
+    await expect(card).toHaveAttribute('dir', 'rtl')
+    await expect(card).toContainText('بەخێربێیت بۆ Tutelage AI')
+    await expect(card.getByRole('group', { name: 'Language' })).toHaveCount(1)
+    await expect(card.getByRole('button', { name: 'کوردی' })).toHaveAttribute('aria-pressed', 'true')
+    expect(seen).toEqual([]) // changing language doesn't end the tour
+
+    await card.getByRole('button', { name: 'دواتر' }).click()
+    await expect(card).toContainText('ئەمڕۆ')
+    await expect(card.getByRole('group', { name: 'Language' })).toHaveCount(0)
+    await expect(page.locator('aside nav').first()).toContainText('Voice Lab')
+    await expect(page.locator('[dir="rtl"]')).toHaveCount(1) // only the card
+  })
+
+  test('teachers have no language choice', async ({ page, loginAs }) => {
+    await loginAs('tutor')
+    await visit(page, '/dashboard?tour=1')
+    await expect(page.locator('.driver-popover')).toContainText('Welcome to Tutelage AI')
+    await expect(page.locator('.guide-languages')).toHaveCount(0)
   })
 })

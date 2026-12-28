@@ -2,7 +2,7 @@
   <div class="relative">
     <div class="pointer-events-none absolute -inset-10 rounded-4xl bg-[radial-gradient(closest-side,rgba(245,158,11,0.35),transparent_70%)] blur-2xl" />
     <!-- The real AI Chat in dark mode, drawn with the dashboard's own dark tokens (the .dark scope) -->
-    <div class="chat-float dark relative flex h-128 w-[min(100%,360px)] flex-col overflow-hidden rounded-2xl border border-border-card bg-surface-page text-start shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6),0_0_80px_-20px_rgba(245,158,11,0.3)] sm:h-136 sm:w-105" dir="ltr" aria-hidden="true">
+    <div class="chat-float dark relative flex h-128 w-[min(100%,360px)] flex-col overflow-hidden rounded-2xl border border-border-card bg-surface-page text-start shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6),0_0_80px_-20px_rgba(245,158,11,0.3)] sm:h-136 sm:w-105 lg:h-[calc(544*var(--fit))] lg:w-[max(340px,calc(420*var(--fit)))]" dir="ltr" aria-hidden="true">
       <!-- Thread header -->
       <div class="flex items-center gap-2.5 border-b border-border-inner px-4 py-3">
         <Icon icon="lucide:messages-square" width="16" class="text-text-muted" />

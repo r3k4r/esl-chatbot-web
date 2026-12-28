@@ -7,6 +7,8 @@ import { NuxtLink } from '#components'
 const props = defineProps<{
   label: string
   icon: SvgBasedIconName
+  /** Section colour; without one the icon follows the text */
+  hue?: number
   to?: string
   active?: boolean
   collapsed?: boolean
@@ -36,9 +38,10 @@ const emit = defineEmits<{ click: [] }>()
     <AppIconsax
       :name="icon"
       :color="active ? 'var(--color-brand-primary)' : 'currentColor'"
-      :type="active ? 'bold' : 'linear'"
-      :size="20"
-      class="shrink-0"
+      :type="active || hue !== undefined ? 'bold' : 'linear'"
+      :size="22"
+      :style="hue !== undefined && `--hue:${hue}`"
+      :class="['shrink-0', !active && hue !== undefined && 'hue-icon']"
     />
     <span :class="['flex-1 truncate text-left', collapsed && 'md:hidden']">{{ label }}</span>
     <span

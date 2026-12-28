@@ -1,0 +1,233 @@
+<template id="captions-template" data-composition-id="captions" data-width="1920" data-height="1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+
+
+<style data-brand-tokens>
+    /* The website's Kurdish font, Arabic letters only (Latin stays in Poppins) */
+    @font-face { font-family: "Vazirmatn"; src: url("https://fonts.gstatic.com/s/vazirmatn/v16/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+      @font-face { font-family: 'Poppins'; src: url('assets/fonts/Poppins-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+      @font-face { font-family: 'Poppins'; src: url('assets/fonts/Poppins-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+      @font-face { font-family: 'Poppins'; src: url('assets/fonts/Poppins-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
+      @font-face { font-family: 'Poppins'; src: url('assets/fonts/Poppins-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+      :root {
+      --ink-black: #1C1B1B;
+      --ink-black-alt: #1A1918;
+      --fire-orange: #F59E0B;
+      --cream: #F2F2F2;
+      --cream-muted: #F8A10D;
+      --cream-hint: #504D48;
+      --border-dark: #282726;
+      --ink-on-orange-muted: rgba(17,17,17,0.75);
+      --ink-on-orange-hint: rgba(17,17,17,0.55);
+      --ink-on-orange-faint: rgba(17,17,17,0.40);
+      --ink-on-orange-border: rgba(17,17,17,0.20);
+      --cap-ink: #1C1B1B;
+      --cap-canvas: #F2F2F2;
+      --cap-accent: #F8A10D;
+      --cap-accent-2: #F59E0B;
+      --font-display: "Poppins", system-ui, serif;
+      --font-body: "Poppins", system-ui, sans-serif;
+      --cap-band-top: 900px;
+      --cap-band-height: 180px;
+      }
+    </style>
+
+<style>
+  #captions-root {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .caption-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  /* the keep-out band, from captionBand(H) — frame content stays above it */
+  .caption-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--cap-band-top, 900px);
+    height: var(--cap-band-height, 180px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .caption-group {
+    /* every group is absolutely stacked over the SAME band — exactly one shown at a
+       time via opacity. Must be absolute: in-flow groups would lay out side-by-side. */
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+
+  /* THE ink-black plate — single 1px fire-orange hairline (broadside's lone accent),
+     SHARP corners (0 radius), NO shadow (the plane is flat) */
+  .caption-pill {
+    max-width: 80%;
+    padding: 12px 24px;
+    background: transparent;
+    border: 0;
+  }
+  .caption-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.04em 0.3em;
+    font-family: "Poppins", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(38px, 4.2vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-transform: none;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.75), 0 1px 3px rgba(0,0,0,0.6);
+  }
+
+  /* upcoming — faint cream, no block (massive lowercase Barlow 900 as graphic primitive) */
+  .caption-word {
+    display: inline-block;
+    padding: 0 0.08em;
+    color: rgba(242,242,242,0.45);
+  }
+  /* current word — THE register flip: a hard flat fire-orange block (box-shadow spread =
+     a sharp rectangle w/o layout shift; no blur), ink reading on top — the lone accent */
+  .caption-word.is-active {
+    color: var(--cap-accent, #F59E0B);
+    background: transparent;
+    box-shadow: none;
+  }
+  /* already spoken — solid cream, the orange block cleared */
+  .caption-word.is-spoken {
+    color: #F2F2F2;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* optional per-word accents (dormant until a word-classer tags them) */
+  /* brand / key term — fire-orange ink, the cream-on-ink register's only inflection */
+  .caption-word.cap-brand {
+    color: var(--cap-accent, #e85d26);
+  }
+  /* numerals / data — the IBM Plex Mono chrome voice, uppercase + tracked, recessed */
+  .caption-word.cap-num {
+    font-family: "Poppins", ui-monospace, monospace;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--cap-canvas, #f0ece5) 72%, var(--cap-ink, #111111));
+  }
+  /* emphasis — a fire-orange hairline underline (no second hue; the lone accent again) */
+  .caption-word.cap-cta {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--cap-accent-2, #e85d26);
+    text-underline-offset: 0.1em;
+  }
+
+  @media (max-aspect-ratio: 9/16) {
+    .caption-pill {
+      max-width: 92%;
+    }
+    .caption-line {
+      font-size: clamp(32px, 5.2vw, 46px);
+    }
+  }
+</style>
+
+<div
+  id="captions-root"
+  data-composition-id="captions"
+  data-timeline-locked
+  data-start="0"
+  data-duration="46.98"
+  data-fps="30"
+  data-width="1920"
+  data-height="1080"
+>
+  <div class="caption-layer" aria-hidden="true">
+    <div id="caption-stage" class="caption-stage"></div>
+  </div>
+</div>
+
+<script>
+  // captions.mjs injects the engine's scene-aware groups + real duration here.
+  var GROUPS = [{"id":"caption-group-0","frame":1,"start":0.299,"end":1.2,"text":"ئینگلیزی دەزانیت،","words":[{"id":"caption-word-0-0","text":"ئینگلیزی","start":0.299,"end":0.704},{"id":"caption-word-0-1","text":"دەزانیت،","start":0.75,"end":1.155}]},{"id":"caption-group-1","frame":1,"start":1.451,"end":2.4,"text":"بەڵام کاتێک دێتە سەر قسەکردن،","words":[{"id":"caption-word-1-0","text":"بەڵام","start":1.451,"end":1.622},{"id":"caption-word-1-1","text":"کاتێک","start":1.641,"end":1.812},{"id":"caption-word-1-2","text":"دێتە","start":1.831,"end":1.973},{"id":"caption-word-1-3","text":"سەر","start":1.989,"end":2.103},{"id":"caption-word-1-4","text":"قسەکردن،","start":2.115,"end":2.372}]},{"id":"caption-group-2","frame":1,"start":2.475,"end":3.438,"text":"زمانت دەگیرێت.","words":[{"id":"caption-word-2-0","text":"زمانت","start":2.475,"end":2.822},{"id":"caption-word-2-1","text":"دەگیرێت.","start":2.86,"end":3.38}]},{"id":"caption-group-3","frame":2,"start":4.202,"end":5.687,"text":"لەگەڵ Tutelage AI ئاشنا بە:","words":[{"id":"caption-word-3-0","text":"لەگەڵ","start":4.202,"end":4.488},{"id":"caption-word-3-1","text":"Tutelage AI","start":4.52,"end":5.141},{"id":"caption-word-3-3","text":"ئاشنا","start":5.157,"end":5.443},{"id":"caption-word-3-4","text":"بە:","start":5.475,"end":5.666}]},{"id":"caption-group-4","frame":2,"start":6.036,"end":7.43,"text":"مامۆستایەکی ئینگلیزیی پشوودرێژ","words":[{"id":"caption-word-4-0","text":"مامۆستایەکی","start":6.036,"end":6.522},{"id":"caption-word-4-1","text":"ئینگلیزیی","start":6.576,"end":6.98},{"id":"caption-word-4-2","text":"پشوودرێژ","start":7.025,"end":7.39}]},{"id":"caption-group-5","frame":2,"start":7.53,"end":9.242,"text":"کە هەر کاتێک بتەوێت قسەی لەگەڵ دەکەیت.","words":[{"id":"caption-word-5-0","text":"کە","start":7.53,"end":7.649},{"id":"caption-word-5-1","text":"هەر","start":7.662,"end":7.82},{"id":"caption-word-5-2","text":"کاتێک","start":7.837,"end":8.074},{"id":"caption-word-5-3","text":"بتەوێت","start":8.101,"end":8.377},{"id":"caption-word-5-4","text":"قسەی","start":8.408,"end":8.605},{"id":"caption-word-5-5","text":"لەگەڵ","start":8.627,"end":8.864},{"id":"caption-word-5-6","text":"دەکەیت.","start":8.891,"end":9.207}]},{"id":"caption-group-6","frame":3,"start":10.012,"end":11.156,"text":"باسی ڕۆژەکەت بکە،","words":[{"id":"caption-word-6-0","text":"باسی","start":10.012,"end":10.298},{"id":"caption-word-6-1","text":"ڕۆژەکەت","start":10.33,"end":10.787},{"id":"caption-word-6-2","text":"بکە،","start":10.838,"end":11.124}]},{"id":"caption-group-7","frame":3,"start":11.292,"end":12.116,"text":"باسی کارەکەت،","words":[{"id":"caption-word-7-0","text":"باسی","start":11.292,"end":11.557},{"id":"caption-word-7-1","text":"کارەکەت،","start":11.586,"end":12.063}]},{"id":"caption-group-8","frame":3,"start":12.23,"end":13.182,"text":"باسی پلانەکانت.","words":[{"id":"caption-word-8-0","text":"باسی","start":12.23,"end":12.498},{"id":"caption-word-8-1","text":"پلانەکانت.","start":12.527,"end":13.117}]},{"id":"caption-group-9","frame":3,"start":13.51,"end":15.481,"text":"وەک مرۆڤێکی ڕاستەقینە وەڵامت دەداتەوە.","words":[{"id":"caption-word-9-0","text":"وەک","start":13.51,"end":13.692},{"id":"caption-word-9-1","text":"مرۆڤێکی","start":13.712,"end":14.076},{"id":"caption-word-9-2","text":"ڕاستەقینە","start":14.116,"end":14.571},{"id":"caption-word-9-3","text":"وەڵامت","start":14.622,"end":14.94},{"id":"caption-word-9-4","text":"دەداتەوە.","start":14.976,"end":15.43}]},{"id":"caption-group-10","frame":4,"start":16.24,"end":17.021,"text":"هەڵەت کرد؟","words":[{"id":"caption-word-10-0","text":"هەڵەت","start":16.24,"end":16.623},{"id":"caption-word-10-1","text":"کرد؟","start":16.666,"end":16.986}]},{"id":"caption-group-11","frame":4,"start":17.136,"end":18.55,"text":"شێوە باشترەکەت پیشان دەدات،","words":[{"id":"caption-word-11-0","text":"شێوە","start":17.136,"end":17.363},{"id":"caption-word-11-1","text":"باشترەکەت","start":17.389,"end":17.843},{"id":"caption-word-11-2","text":"پیشان","start":17.893,"end":18.166},{"id":"caption-word-11-3","text":"دەدات،","start":18.197,"end":18.515}]},{"id":"caption-group-12","frame":4,"start":18.629,"end":19.133,"text":"بە نەرمی،","words":[{"id":"caption-word-12-0","text":"بە","start":18.629,"end":18.765},{"id":"caption-word-12-1","text":"نەرمی،","start":18.78,"end":19.098}]},{"id":"caption-group-13","frame":4,"start":19.269,"end":21.024,"text":"و گفتوگۆکە بەردەوام دەبێت.","words":[{"id":"caption-word-13-0","text":"و","start":19.269,"end":19.386},{"id":"caption-word-13-1","text":"گفتوگۆکە","start":19.399,"end":19.925},{"id":"caption-word-13-2","text":"بەردەوام","start":19.984,"end":20.511},{"id":"caption-word-13-3","text":"دەبێت.","start":20.569,"end":20.979}]},{"id":"caption-group-14","frame":5,"start":21.788,"end":22.74,"text":"ئامادەیت قسە بکەیت؟","words":[{"id":"caption-word-14-0","text":"ئامادەیت","start":21.788,"end":22.174},{"id":"caption-word-14-1","text":"قسە","start":22.216,"end":22.388},{"id":"caption-word-14-2","text":"بکەیت؟","start":22.407,"end":22.707}]},{"id":"caption-group-15","frame":5,"start":22.854,"end":24.724,"text":"لە Voice Lab پەیوەندی بە مامۆستاکەتەوە بکە.","words":[{"id":"caption-word-15-0","text":"لە","start":22.854,"end":22.969},{"id":"caption-word-15-1","text":"Voice","start":22.982,"end":23.211},{"id":"caption-word-15-2","text":"Lab","start":23.236,"end":23.389},{"id":"caption-word-15-3","text":"پەیوەندی","start":23.407,"end":23.751},{"id":"caption-word-15-4","text":"بە","start":23.789,"end":23.904},{"id":"caption-word-15-5","text":"مامۆستاکەتەوە","start":23.917,"end":24.452},{"id":"caption-word-15-6","text":"بکە.","start":24.512,"end":24.703}]},{"id":"caption-group-16","frame":5,"start":24.774,"end":25.62,"text":"گوێت لێ دەگرێت،","words":[{"id":"caption-word-16-0","text":"گوێت","start":24.774,"end":25.012},{"id":"caption-word-16-1","text":"لێ","start":25.038,"end":25.181},{"id":"caption-word-16-2","text":"دەگرێت،","start":25.197,"end":25.578}]},{"id":"caption-group-17","frame":5,"start":25.713,"end":27.049,"text":"بە دەنگێکی ڕاستەقینە وەڵامت دەداتەوە،","words":[{"id":"caption-word-17-0","text":"بە","start":25.713,"end":25.808},{"id":"caption-word-17-1","text":"دەنگێکی","start":25.818,"end":26.072},{"id":"caption-word-17-2","text":"ڕاستەقینە","start":26.1,"end":26.416},{"id":"caption-word-17-3","text":"وەڵامت","start":26.451,"end":26.673},{"id":"caption-word-17-4","text":"دەداتەوە،","start":26.697,"end":27.014}]},{"id":"caption-group-18","frame":5,"start":27.078,"end":28.616,"text":"و نمرە بە هەر وەڵامێکت دەدات.","words":[{"id":"caption-word-18-0","text":"و","start":27.078,"end":27.17},{"id":"caption-word-18-1","text":"نمرە","start":27.181,"end":27.411},{"id":"caption-word-18-2","text":"بە","start":27.437,"end":27.575},{"id":"caption-word-18-3","text":"هەر","start":27.591,"end":27.775},{"id":"caption-word-18-4","text":"وەڵامێکت","start":27.796,"end":28.211},{"id":"caption-word-18-5","text":"دەدات.","start":28.257,"end":28.58}]},{"id":"caption-group-19","frame":6,"start":29.374,"end":30.75,"text":"وشە نوێیەکانی هەر گفتوگۆیەک","words":[{"id":"caption-word-19-0","text":"وشە","start":29.374,"end":29.551},{"id":"caption-word-19-1","text":"نوێیەکانی","start":29.571,"end":30.013},{"id":"caption-word-19-2","text":"هەر","start":30.062,"end":30.239},{"id":"caption-word-19-3","text":"گفتوگۆیەک","start":30.259,"end":30.701}]},{"id":"caption-group-20","frame":6,"start":30.8,"end":31.84,"text":"دەبنە کارتی وشە،","words":[{"id":"caption-word-20-0","text":"دەبنە","start":30.8,"end":31.13},{"id":"caption-word-20-1","text":"کارتی","start":31.167,"end":31.497},{"id":"caption-word-20-2","text":"وشە،","start":31.534,"end":31.809}]},{"id":"caption-group-21","frame":6,"start":31.891,"end":33.81,"text":"و پێش ئەوەی لەبیریان بکەیت، دەگەڕێنەوە.","words":[{"id":"caption-word-21-0","text":"و","start":31.891,"end":31.977},{"id":"caption-word-21-1","text":"پێش","start":31.987,"end":32.16},{"id":"caption-word-21-2","text":"ئەوەی","start":32.179,"end":32.438},{"id":"caption-word-21-3","text":"لەبیریان","start":32.467,"end":32.855},{"id":"caption-word-21-4","text":"بکەیت،","start":32.898,"end":33.201},{"id":"caption-word-21-5","text":"دەگەڕێنەوە.","start":33.234,"end":33.752}]},{"id":"caption-group-22","frame":7,"start":34.583,"end":35.983,"text":"هەموو دانیشتنێک گرنگە:","words":[{"id":"caption-word-22-0","text":"هەموو","start":34.583,"end":34.912},{"id":"caption-word-22-1","text":"دانیشتنێک","start":34.948,"end":35.496},{"id":"caption-word-22-2","text":"گرنگە:","start":35.557,"end":35.94}]},{"id":"caption-group-23","frame":7,"start":36.161,"end":37.369,"text":"ببینە چۆن ڕێزمانت،","words":[{"id":"caption-word-23-0","text":"ببینە","start":36.161,"end":36.504},{"id":"caption-word-23-1","text":"چۆن","start":36.542,"end":36.771},{"id":"caption-word-23-2","text":"ڕێزمانت،","start":36.797,"end":37.312}]},{"id":"caption-group-24","frame":7,"start":37.399,"end":38.0,"text":"ڕەوانیت،","words":[{"id":"caption-word-24-0","text":"ڕەوانیت،","start":37.399,"end":37.94}]},{"id":"caption-group-25","frame":7,"start":38.081,"end":39.321,"text":"و قسەکردنت باشتر دەبن.","words":[{"id":"caption-word-25-0","text":"و","start":38.081,"end":38.178},{"id":"caption-word-25-1","text":"قسەکردنت","start":38.189,"end":38.626},{"id":"caption-word-25-2","text":"باشتر","start":38.674,"end":38.965},{"id":"caption-word-25-3","text":"دەبن.","start":38.998,"end":39.289}]},{"id":"caption-group-26","frame":8,"start":40.079,"end":41.415,"text":"Tutelage AI.","words":[{"id":"caption-word-26-0","text":"Tutelage AI.","start":40.079,"end":41.374}]},{"id":"caption-group-27","frame":8,"start":41.572,"end":42.247,"text":"قسە بکە،","words":[{"id":"caption-word-27-0","text":"قسە","start":41.572,"end":41.842},{"id":"caption-word-27-1","text":"بکە،","start":41.872,"end":42.209}]},{"id":"caption-group-28","frame":8,"start":42.383,"end":43.1,"text":"باشتر ببە،","words":[{"id":"caption-word-28-0","text":"باشتر","start":42.383,"end":42.735},{"id":"caption-word-28-1","text":"ببە،","start":42.774,"end":43.067}]},{"id":"caption-group-29","frame":8,"start":43.236,"end":43.932,"text":"دووبارەی بکەرەوە.","words":[{"id":"caption-word-29-0","text":"دووبارەی","start":43.236,"end":43.549},{"id":"caption-word-29-1","text":"بکەرەوە.","start":43.584,"end":43.897}]},{"id":"caption-group-30","frame":8,"start":44.089,"end":45.2,"text":"ئەمڕۆ بەخۆڕایی دەستپێبکە.","words":[{"id":"caption-word-30-0","text":"ئەمڕۆ","start":44.089,"end":44.32},{"id":"caption-word-30-1","text":"بەخۆڕایی","start":44.345,"end":44.692},{"id":"caption-word-30-2","text":"دەستپێبکە.","start":44.73,"end":45.153}]}];
+  var DURATION = 46.98;
+
+  (function () {
+    var stage = document.getElementById("caption-stage");
+
+    // build DOM: one .caption-group per group, .caption-word per word
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.createElement("div");
+      groupEl.className = "caption-group";
+      groupEl.id = "caption-group-" + g;
+      var pill = document.createElement("div");
+      pill.className = "caption-pill";
+      var line = document.createElement("div");
+      line.className = "caption-line";
+      (group.words || []).forEach(function (w, i) {
+        var span = document.createElement("span");
+        span.className = "caption-word";
+        span.id = "caption-word-" + g + "-" + i;
+        span.textContent = String(w.text);
+        line.appendChild(span);
+      });
+      pill.appendChild(line);
+      groupEl.appendChild(pill);
+      stage.appendChild(groupEl);
+    });
+
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.getElementById("caption-group-" + g);
+      var words = group.words || [];
+      var next = GROUPS[g + 1];
+      var isLast = g === GROUPS.length - 1;
+      var start = Math.max(0, Number(group.start));
+      var end = isLast ? DURATION : Math.min(Number(next.start), Number(group.end) + 0.3);
+      if (end <= start) end = start + 0.01;
+
+      // group on/off — exactly one group visible at a time
+      tl.set(groupEl, { opacity: 1 }, start);
+      tl.set(groupEl, { opacity: 0 }, end);
+
+      // 3-state karaoke via className SETS — seek-safe (gsap.set applies on the
+      // engine's frame-by-frame seek; .call callbacks would NOT fire).
+      words.forEach(function (w, i) {
+        var el = document.getElementById("caption-word-" + g + "-" + i);
+        var at = Math.max(start, Number(w.start));
+        tl.set(el, { className: "caption-word" }, start); // upcoming (also resets on reverse-seek)
+        tl.set(el, { className: "caption-word is-active" }, at); // current
+        tl.fromTo(el, { scale: 0.92 }, { scale: 1, duration: 0.1, ease: "power3.out" }, at);
+        if (i + 1 < words.length) {
+          var nextAt = Math.max(start, Number(words[i + 1].start));
+          tl.set(el, { className: "caption-word is-spoken" }, nextAt); // demote when next activates
+        }
+      });
+      if (words.length) {
+        var lastEl = document.getElementById("caption-word-" + g + "-" + (words.length - 1));
+        var lastSpoken = Math.min(end, Number(words[words.length - 1].end) + 0.1);
+        tl.set(lastEl, { className: "caption-word is-spoken" }, lastSpoken);
+      }
+    });
+
+    // full-span anchor so the sub-comp timeline spans the whole video
+    tl.to({}, { duration: DURATION }, 0);
+    window.__timelines["captions"] = tl;
+  })();
+</script>
+
+<style>
+  /* Kurdish: right to left, a font with every Sorani letter, no letter-spacing (it breaks joined letters) */
+  .caption-line { line-height: 1.5 !important; font-family: "Vazirmatn", "Poppins", sans-serif; direction: rtl; letter-spacing: 0; }
+  .caption-pill { max-width: 92%; }
+</style>
+</template>

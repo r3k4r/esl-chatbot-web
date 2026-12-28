@@ -1,4 +1,4 @@
-import { CAPTURE_WORKLET, LIVE_OUT_RATE, base64ToFloat32 } from '~/lib/pcm'
+import { CAPTURE_WORKLET, LIVE_OUT_RATE, SLOW_RATE, base64ToFloat32, createStretcher } from '~/lib/pcm'
 
 // Mic in and tutor voice out for the live call, on one Web Audio context. The context is
 // created inside the Start tap so phones allow it to play. The tutor's audio arrives in
@@ -13,6 +13,8 @@ export function useLiveAudio() {
   let nextAt = 0
   const voices = new Set<AudioBufferSourceNode>()
   const level = new Float32Array(512)
+  const stretcher = createStretcher(SLOW_RATE)
+  let slow = false
 
   /** Call synchronously inside the user's tap, before any await. */
   function open() {
@@ -43,9 +45,23 @@ export function useLiveAudio() {
 
   /** Queue one piece of the tutor's voice (base64 24 kHz PCM). */
   function play(b64: string) {
-    if (!ctx || !out) return
     const samples = base64ToFloat32(b64)
-    if (!samples.length) return
+    queue(slow ? stretcher.push(samples) : samples)
+  }
+
+  /** The tutor finished an answer: play the last bit the slow voice still holds. */
+  function finish() {
+    if (slow) queue(stretcher.finish())
+  }
+
+  /** Slow voice on or off, from the next piece on. */
+  function setSlow(on: boolean) {
+    if (!on) finish()
+    slow = on
+  }
+
+  function queue(samples: Float32Array<ArrayBuffer>) {
+    if (!ctx || !out || !samples.length) return
     const buf = ctx.createBuffer(1, samples.length, LIVE_OUT_RATE)
     buf.copyToChannel(samples, 0)
     const src = ctx.createBufferSource()
@@ -62,6 +78,7 @@ export function useLiveAudio() {
   function flush() {
     for (const v of voices) { v.onended = null; try { v.stop() } catch { /* not started */ } }
     voices.clear()
+    stretcher.reset()
     nextAt = 0
   }
 
@@ -89,5 +106,5 @@ export function useLiveAudio() {
 
   onBeforeUnmount(close)
 
-  return { open, startMic, play, flush, playing, tutorLevel, close }
+  return { open, startMic, play, finish, setSlow, flush, playing, tutorLevel, close }
 }

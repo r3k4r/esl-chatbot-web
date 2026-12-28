@@ -72,3 +72,84 @@ export function joinPcm(chunks: Int16Array[], maxSamples: number): Int16Array {
   }
   return out
 }
+
+/** A beginner (or anyone who asked for slower speech) hears the live tutor at this speed: about 170 words a minute becomes 120. */
+export const SLOW_RATE = 0.7
+
+/** The learner just asked for it, so even the answer to that is slow. The backend's scorer decides from then on. */
+export const asksForSlow = (said: string) =>
+  /\b(slower|slowly|slow down|easier|beginner|(don'?t|do not) (understand|know anything))\b|هێواش|تێناگەم/i.test(said)
+
+/**
+ * Slows speech down without making it deeper (WSOLA): 15 ms steps, each joined where the
+ * two waves match best. Feed it a stream with `push`; `finish` gives the last few ms.
+ */
+export function createStretcher(rate: number) {
+  const step = LIVE_OUT_RATE * 0.015
+  const search = LIVE_OUT_RATE * 0.0075
+  let input: Float32Array<ArrayBuffer> = new Float32Array(0)
+  let pos = 0
+  let tail: Float32Array | null = null // how the last step would have gone on
+
+  /** The start near `pos` that continues `tail` most smoothly. */
+  function bestStart(at: number): number {
+    if (!tail) return at
+    let best = at
+    let bestScore = -Infinity
+    for (let s = Math.max(0, at - search); s <= at + search; s++) {
+      let dot = 0
+      let energy = 1e-6
+      for (let i = 0; i < step; i++) {
+        const v = input[s + i]!
+        dot += v * tail[i]!
+        energy += v * v
+      }
+      const score = dot / Math.sqrt(energy)
+      if (score > bestScore) { bestScore = score; best = s }
+    }
+    return best
+  }
+
+  function push(samples: Float32Array): Float32Array<ArrayBuffer> {
+    const joined = new Float32Array(input.length + samples.length)
+    joined.set(input)
+    joined.set(samples, input.length)
+    input = joined
+
+    const out: Float32Array[] = []
+    while (Math.round(pos) + search + 2 * step <= input.length) {
+      const start = bestStart(Math.round(pos))
+      const piece = input.slice(start, start + step)
+      if (tail) for (let i = 0; i < step; i++) piece[i] = tail[i]! + (piece[i]! - tail[i]!) * (i / step)
+      out.push(piece)
+      tail = input.slice(start + step, start + 2 * step)
+      pos += step * rate
+    }
+    const used = Math.max(0, Math.round(pos) - search)
+    input = input.slice(used)
+    pos -= used
+    return concat(out)
+  }
+
+  function finish(): Float32Array<ArrayBuffer> {
+    if (!input.length) return input
+    const last = push(new Float32Array(search + 2 * step))
+    reset()
+    return last
+  }
+
+  function reset() {
+    input = new Float32Array(0)
+    pos = 0
+    tail = null
+  }
+
+  return { push, finish, reset }
+}
+
+function concat(parts: Float32Array[]): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0))
+  let at = 0
+  for (const p of parts) { out.set(p, at); at += p.length }
+  return out
+}

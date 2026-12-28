@@ -20,6 +20,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
         const guestOnly = to.meta.guestOnly || false;
         const requiresAdmin = to.meta.requiresAdmin || false;
 
+        // The server didn't answer, so we don't know: only a real "no" goes to /signin.
+        if (!isAuthenticated && requiresAuth && !authStore.isCheckedUser) {
+            return abortNavigation(createError({ statusCode: 503, message: 'Could not reach the server', fatal: true }));
+        }
+
         if (!isAuthenticated && requiresAuth) {
             return navigateTo('/signin');
         }

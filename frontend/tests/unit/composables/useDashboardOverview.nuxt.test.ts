@@ -48,15 +48,16 @@ describe('learnerStats', () => {
       ['Words mastered', '35', '120 saved · 6 new this week'],
       ['Practice this week', '12 min', 'Goal 2 h 20 min'],
       ['Speaking', '81', 'Good · 9 spoken messages'],
-      ['Level', 'B1', 'Aiming for B2'],
+      ['Level', 'B1', 'Intermediate · aiming for B2'],
     ])
   })
 
-  it('shows no data as a dash with a hint, never as a zero score', () => {
+  it('says "Not yet" with a hint when there is no data, never a zero score', () => {
     const d = withData({ skills: { ...overviewFixture.skills, speaking: null, level: null, selfLevel: null, targetLevel: null, basedOnMessages: 0, basedOnSpoken: 0 } })
     const [, , speaking, level] = learnerStats(d)
-    expect([speaking!.value, speaking!.sub]).toEqual(['–', 'Try a voice chat to get a score'])
-    expect([level!.value, level!.sub]).toEqual(['–', 'Shows after a few chats'])
+    expect([speaking!.value, speaking!.sub]).toEqual(['Not yet', 'Try a voice chat to get a score'])
+    expect(speaking!.action?.to).toBe('/dashboard/voice')
+    expect([level!.value, level!.sub]).toEqual(['Not yet', 'Shows after a few chats'])
   })
 })
 

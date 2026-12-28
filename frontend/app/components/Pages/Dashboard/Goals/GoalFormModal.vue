@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GOAL_TYPES, goalTypeOf } from '~/common/data/goal-types'
 import type { Goal, GoalType, GoalDifficulty } from '~/common/model/goal'
 import type { CreateGoalInput, UpdateGoalInput } from '~/composables/useGoals'
 
@@ -57,14 +58,6 @@ watch(() => props.open, (v) => {
   form.actionPlan = ''
 })
 
-const TYPES: { value: GoalType; label: string; icon: string }[] = [
-  { value: 'VOCABULARY',   label: 'Vocabulary',   icon: 'Book1'      },
-  { value: 'SPEAKING',     label: 'Speaking',     icon: 'Microphone' },
-  { value: 'GRAMMAR',      label: 'Grammar',      icon: 'Candle'     },
-  { value: 'CONVERSATION', label: 'Conversation', icon: 'Messages'   },
-  { value: 'STUDY_TIME',   label: 'Study Time',   icon: 'Clock'      },
-]
-
 const DIFFICULTIES: { value: GoalDifficulty; label: string; color: string }[] = [
   { value: 'EASY',   label: 'Easy',   color: 'border-emerald-300 text-emerald-600 dark:text-emerald-400' },
   { value: 'MEDIUM', label: 'Medium', color: 'border-amber-300 text-amber-600 dark:text-amber-400'       },
@@ -72,25 +65,14 @@ const DIFFICULTIES: { value: GoalDifficulty; label: string; color: string }[] = 
   { value: 'EXPERT', label: 'Expert', color: 'border-red-300 text-red-600 dark:text-red-400'             },
 ]
 
-const TARGET_UNIT = computed(() => {
-  const map: Record<GoalType, string> = {
-    VOCABULARY: 'words', SPEAKING: 'minutes', GRAMMAR: 'exercises',
-    CONVERSATION: 'sessions', STUDY_TIME: 'minutes',
-  }
-  return map[form.type]
-})
-
-// Realistic ceilings per goal type (the API caps every target at 10,000).
-const TARGET_MAX: Record<GoalType, number> = {
-  VOCABULARY: 5000, SPEAKING: 10000, GRAMMAR: 1000, CONVERSATION: 1000, STUDY_TIME: 10000,
-}
+const goalType = computed(() => goalTypeOf(form.type))
 
 function validate(): boolean {
-  const max = TARGET_MAX[form.type]
+  const { max, unit } = goalType.value
   errors.description = form.description.trim().length < 3 ? 'At least 3 characters required.' : ''
   errors.target = form.target < 1
     ? 'Must be at least 1.'
-    : form.target > max ? `Must be at most ${max.toLocaleString()} ${TARGET_UNIT.value}.` : ''
+    : form.target > max ? `Must be at most ${max.toLocaleString()} ${unit}.` : ''
   return !errors.description && !errors.target
 }
 
@@ -135,12 +117,12 @@ function submit() {
           <AppText size="12" weight="semibold" color="neutral-400" class-list="uppercase tracking-[0.14em] font-poppins mb-2">Type</AppText>
           <div class="grid grid-cols-5 gap-2">
             <AppButton
-              v-for="t in TYPES"
+              v-for="t in GOAL_TYPES"
               :key="t.value"
               variant="secondary"
               size="36"
               radius="12"
-              :icon="t.icon as any"
+              :icon="t.icon"
               :text="t.label"
               :class-list="[
                 'flex-col! h-auto! py-2.5! text-[10px]! gap-1!',
@@ -168,7 +150,7 @@ function submit() {
           <FormInput
             id="goal-target"
             v-model.number="form.target"
-            :label="`Target (${TARGET_UNIT})`"
+            :label="`Target (${goalType.unit})`"
             type="number"
             placeholder="e.g. 200"
             :error="errors.target"

@@ -22,7 +22,7 @@ const levels = computed(() => [
     </AppLink>
 
     <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-      <div class="flex min-w-0 flex-1 items-center gap-4">
+      <div class="flex min-w-[min(100%,16rem)] flex-1 items-center gap-4">
         <UiAvatar class="size-14 shrink-0">
           <UiAvatarImage v-if="student.avatarUrl" :src="student.avatarUrl" :alt="name" />
           <UiAvatarFallback class="bg-surface-well text-[17px] font-semibold text-text-muted">{{ initials }}</UiAvatarFallback>

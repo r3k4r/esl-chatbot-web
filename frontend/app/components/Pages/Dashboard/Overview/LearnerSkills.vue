@@ -27,10 +27,10 @@ const basis = computed(() => {
 </script>
 
 <template>
-  <section aria-labelledby="learner-skills" class="dash-card p-5 md:p-6">
+  <section aria-labelledby="learner-skills" class="dash-card flex flex-col p-5 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div>
-        <AppText id="learner-skills" size="16" weight="semibold">Skills</AppText>
+        <AppText id="learner-skills" size="16" weight="semibold">Your skills</AppText>
         <AppText size="14" color="neutral-400" class-list="mt-1">{{ basis }}</AppText>
       </div>
       <dl v-if="levels.length" class="flex gap-5">
@@ -40,6 +40,6 @@ const basis = computed(() => {
         </div>
       </dl>
     </div>
-    <PagesDashboardSharedSkillBars :rows="rows" class="mt-5" />
+    <PagesDashboardSharedSkillBars :rows="rows" class="mt-5 flex flex-1 flex-col justify-evenly" />
   </section>
 </template>

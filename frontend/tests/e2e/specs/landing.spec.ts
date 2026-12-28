@@ -74,3 +74,45 @@ test('remembers Kurdish after a reload', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 })
+
+// Regression: on laptops at 100% zoom the pinned timeline was taller than the screen, so its cards
+// covered the title and the steps at the bottom were cut off.
+for (const locale of ['en', 'ku']) {
+  for (const [width, height] of [[1280, 593], [1366, 633], [1536, 730], [1920, 945]] as const) {
+    test(`"How it works" fits a ${width}x${height} window (${locale})`, async ({ page, context, baseURL }) => {
+      await context.addCookies([{ name: 'locale', value: locale, url: baseURL! }])
+      await page.setViewportSize({ width, height })
+      await visit(page, '/')
+      const steps = page.locator('#how nav li button')
+      await expect(steps).toHaveCount(6)
+      for (const i of [0, 1, 5]) {
+        await steps.nth(i).evaluate((b: HTMLElement) => b.click())
+        await expect(steps.nth(i)).toHaveAttribute('aria-current', 'step')
+        const card = page.locator('#how .rounded-2xl').nth(i)
+        await expect(card).toHaveCSS('opacity', '1')
+        const [title, note, nav] = await Promise.all([page.locator('#how .sticky > div').first().boundingBox(), card.boundingBox(), page.locator('#how nav').boundingBox()])
+        expect(note!.y).toBeGreaterThanOrEqual(title!.y + title!.height)
+        expect(note!.y + note!.height).toBeLessThanOrEqual(nav!.y)
+        expect(nav!.y + nav!.height).toBeLessThanOrEqual(height + 1)
+      }
+    })
+  }
+}
+
+test('the scrollbar floats over the page, follows it and can be dragged', async ({ page }) => {
+  const thumb = page.locator('.fixed.right-0 > .group')
+  await expect(thumb).toBeVisible()
+  expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBe(0) // no strip beside the page
+
+  const start = (await thumb.boundingBox())!
+  await page.mouse.move(start.x + 6, start.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 6, start.y + 210, { steps: 5 })
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
+  expect((await thumb.boundingBox())!.y).toBeCloseTo(start.y + 200, -1)
+
+  await page.mouse.move(400, 400)
+  await page.mouse.wheel(0, 50_000)
+  await expect.poll(async () => { const b = (await thumb.boundingBox())!; return Math.round(b.y + b.height) }).toBe(page.viewportSize()!.height)
+})

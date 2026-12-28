@@ -5,6 +5,7 @@ definePageMeta({ layout: 'dashboard', requiresAuth: true, learnerOnly: true })
 useSeo({ title: 'Billing', noindex: true })
 
 const { getMySubscription } = useSubscription()
+const { t, dir, htmlLang } = useBillingText()
 
 const loading = ref(true)
 const subscription = ref<UserSubscriptionDetail | null>(null)
@@ -23,11 +24,14 @@ onMounted(fetchSub)
 
 <template>
   <!-- Full width: current plan | compare | paying with FIB, then the checkout, then history -->
-  <div class="h-full overflow-y-auto page-padding md:p-6">
+  <div :dir="dir" :lang="htmlLang" class="h-full overflow-y-auto page-padding md:p-6">
     <div class="space-y-5">
-      <header>
-        <AppText size="24" weight="semibold" font-family="poppins" class-list="tracking-tight">Billing</AppText>
-        <AppText size="14" color="neutral-400" class-list="mt-0.5">Your plan, changing it, and every payment you've made.</AppText>
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <AppText size="24" weight="semibold" font-family="poppins" class-list="ltr:tracking-tight">{{ t('title') }}</AppText>
+          <AppText size="14" color="neutral-400" class-list="mt-0.5">{{ t('subtitle') }}</AppText>
+        </div>
+        <PagesDashboardSettingsBillingLanguage />
       </header>
 
       <template v-if="loading">

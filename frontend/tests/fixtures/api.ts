@@ -83,6 +83,7 @@ export const sentMessage = (content: string) => ({
   userMessage: { id: `m-${Date.now()}`, role: 'USER' as const, type: 'TEXT' as const, content, createdAt: new Date().toISOString(), evaluation: null },
   assistantMessage: { id: `a-${Date.now()}`, role: 'ASSISTANT' as const, type: 'TEXT' as const, content: '<p>[mock AI] Nice sentence! Tell me more.</p>', createdAt: new Date().toISOString(), evaluation: null },
   evaluation: messages[0]!.evaluation!,
+  newWords: content.includes('oat milk') ? ['oat', 'perhaps'] : [],
 })
 
 const vocab = (i: number, word: string, definition: string, extra: Partial<VocabularyItem> = {}): VocabularyItem => ({
@@ -100,8 +101,9 @@ export const vocabulary: VocabularyItem[] = [
 export const vocabularyStats: VocabularyStats = { total: 3, dueToday: 2, learnedThisWeek: 1, byMasteryLevel: { new: 0, seen: 0, learning: 2, familiar: 0, proficient: 1, mastered: 0 } }
 
 export const goals: Goal[] = [
-  { id: 'g1', userId: 'u-student', assignedByTutorId: null, type: 'VOCABULARY', description: 'Learn 50 travel words', target: 50, difficulty: 'MEDIUM', status: 'ACTIVE', progress: 40, actionPlan: '10 words a week', startDate: T, targetDate: daysFrom(30), completedDate: null, lastProgressUpdate: T, createdAt: T, updatedAt: T, assignedByTutor: null },
-  { id: 'g2', userId: 'u-student', assignedByTutorId: 'u-tutor', type: 'SPEAKING', description: 'Hold a 5-minute conversation', target: 5, difficulty: 'HARD', status: 'COMPLETED', progress: 100, actionPlan: null, startDate: T, targetDate: null, completedDate: T, lastProgressUpdate: T, createdAt: T, updatedAt: T, assignedByTutor: { id: 'u-tutor', displayName: 'Sarah Miller', avatarUrl: null } },
+  { id: 'g1', userId: 'u-student', assignedByTutorId: null, type: 'VOCABULARY', description: 'Learn 50 travel words', target: 50, difficulty: 'MEDIUM', status: 'ACTIVE', progress: 40, actionPlan: '10 words a week', startDate: T, targetDate: daysFrom(30), completedDate: null, lastProgressUpdate: T, createdAt: T, updatedAt: T, current: 20, assignedByTutor: null },
+  { id: 'g2', userId: 'u-student', assignedByTutorId: 'u-tutor', type: 'SPEAKING', description: 'Hold a 5-minute conversation', target: 5, difficulty: 'HARD', status: 'COMPLETED', progress: 100, actionPlan: null, startDate: T, targetDate: null, completedDate: T, lastProgressUpdate: T, createdAt: T, updatedAt: T, current: null, assignedByTutor: { id: 'u-tutor', displayName: 'Sarah Miller', avatarUrl: null } },
+  { id: 'g3', userId: 'u-student', assignedByTutorId: 'u-tutor', type: 'VOCABULARY', description: 'Practise the Unit 3 words', target: 20, difficulty: null, status: 'ACTIVE', progress: 60, actionPlan: null, startDate: T, targetDate: daysFrom(-2), completedDate: null, lastProgressUpdate: null, createdAt: T, updatedAt: T, current: 12, assignedByTutor: { id: 'u-tutor', displayName: 'Sarah Miller', avatarUrl: null } },
 ]
 
 export const metrics = { currentStreak: 6, longestStreak: 12, totalStudyTimeMinutes: 185, totalWordsTyped: 2400, estimatedLevel: 'B1', grammarSkill: 72, vocabularySkill: 68, fluencySkill: 70, speakingSkill: 64, lastStudyDate: T }
@@ -206,6 +208,7 @@ export const tutorDashboard: TutorDashboardData = {
   needsYou: {
     toReview: [{ submissionId: 'sub1', taskId: 't1', classId: 'c1', taskTitle: 'Write about your weekend', className: 'English B1 Evening', studentName: 'Ali Hassan', handedInAt: T }],
     dueSoon: [{ taskId: 't1', classId: 'c1', title: 'Write about your weekend', className: 'English B1 Evening', deadline: daysFrom(3), handedIn: 1, students: 3 }],
+    goals: [{ goalId: 'g3', userId: 'u-student', classId: 'c1', studentName: 'Ali Hassan', description: 'Practise the Unit 3 words', progress: 60, reached: false }],
     inactive: [{ userId: 'u-free', classId: 'c1', displayName: 'Yuki Tanaka', avatarUrl: null, className: 'English B1 Evening', lastPracticeAt: null }],
     inactiveCount: 2,
   },

@@ -156,9 +156,10 @@ export const useAuthStore = defineStore("useAuthStore", {
         // Rejected (expired session, deactivated, deleted): sign out locally.
         await this._clearSession(app);
       } else {
-        // No answer (offline / 5xx): the session may well be fine — don't destroy it.
-        this.user = null;
-        this.isAuthenticated = false;
+        // No answer (offline / 429 / 5xx): the session may well be fine. Keep whoever was
+        // signed in; with nobody loaded yet it stays unchecked, so the route guard shows
+        // "Try again" instead of the sign-in page.
+        this.isCheckedUser = this.isAuthenticated;
       }
     },
 

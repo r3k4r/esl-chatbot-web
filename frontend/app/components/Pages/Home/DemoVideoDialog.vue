@@ -3,8 +3,11 @@
 // landing page's "Watch a demo" buttons. WebM (VP9 + Opus) first, MP4 (H.264 + AAC) for
 // Safari/iOS. The <video> only exists while the dialog is open, so it starts from the top
 // each time and stops (sound included) the moment the dialog closes.
+// Kurdish has its own cut (demo-video/tutelage-demo-ku): Kurdish titles and captions, and for
+// now the English voice.
 const open = defineModel<boolean>('open', { default: false })
-const { t } = useLocale()
+const { t, locale } = useLocale()
+const video = computed(() => `/videos/tutelage-demo${locale.value === 'ku' ? '-ku' : ''}`)
 </script>
 
 <template>
@@ -24,10 +27,10 @@ const { t } = useLocale()
           autoplay
           playsinline
           preload="auto"
-          poster="/videos/tutelage-demo-poster.jpg"
+          :poster="`${video}-poster.jpg`"
         >
-          <source src="/videos/tutelage-demo.webm" type="video/webm">
-          <source src="/videos/tutelage-demo.mp4" type="video/mp4">
+          <source :src="`${video}.webm`" type="video/webm">
+          <source :src="`${video}.mp4`" type="video/mp4">
         </video>
 
         <UiDialogClose as-child>

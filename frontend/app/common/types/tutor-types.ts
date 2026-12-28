@@ -45,11 +45,23 @@ export interface TutorInactiveStudent {
   lastPracticeAt: string | null
 }
 
+/** A goal this tutor gave that is reached or past its date: theirs to check and mark as done. */
+export interface TutorGoalToCheck {
+  goalId: string
+  userId: string
+  classId: string
+  studentName: string
+  description: string
+  progress: number
+  reached: boolean
+}
+
 export interface TutorDashboardData {
   totals: { classes: number; students: number; activeThisWeek: number; toReview: number; missing: number }
   needsYou: {
     toReview: TutorReviewItem[]
     dueSoon: TutorDueItem[]
+    goals: TutorGoalToCheck[]
     inactive: TutorInactiveStudent[]
     inactiveCount: number
   }

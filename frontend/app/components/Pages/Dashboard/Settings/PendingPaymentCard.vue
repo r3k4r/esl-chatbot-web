@@ -1,25 +1,17 @@
 <script setup lang="ts">
 import type { InitiateFibResult } from '~/common/types/subscription-types'
-import { PLAN_META, INTERVAL_LABELS } from '~/common/types/subscription-types'
 
 // Shown when the user has an unpaid FIB payment waiting. Without this, closing
 // the payment dialog lost the QR permanently while the pending payment kept
 // blocking new attempts.
-const props = defineProps<{
+defineProps<{
   payment: InitiateFibResult
   cancelling?: boolean
 }>()
 
 defineEmits<{ show: []; cancel: [] }>()
 
-function fmtIQD(n: number) {
-  return n.toLocaleString('en-IQ') + ' IQD'
-}
-
-const expiry = computed(() => {
-  const d = new Date(props.payment.validUntil)
-  return `${d.toLocaleDateString('en-IQ', { month: 'short', day: 'numeric' })} at ${d.toLocaleTimeString('en-IQ', { hour: '2-digit', minute: '2-digit' })}`
-})
+const { t, planName, interval, money, dateTime } = useBillingText()
 </script>
 
 <template>
@@ -33,18 +25,16 @@ const expiry = computed(() => {
       </div>
       <div>
         <AppText size="14" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">
-          Payment waiting
+          {{ t('pending.title') }}
         </AppText>
-        <AppText size="12" :style="`color:var(--text-muted)`">
-          {{ PLAN_META[payment.plan].name }} · {{ INTERVAL_LABELS[payment.intervalMonths] }} ·
-          {{ fmtIQD(payment.amountIQD) }}
+        <AppText size="14" :style="`color:var(--text-muted)`">
+          {{ planName(payment.plan) }} · {{ interval(payment.intervalMonths) }} · {{ money(payment.amountIQD) }}
         </AppText>
       </div>
     </div>
 
     <AppText size="13" class-list="block mb-3" :style="`color:var(--text-body)`">
-      You started this payment but haven't completed it yet. Reopen it to scan the QR code, or
-      cancel it if you'd rather choose a different plan. It expires on {{ expiry }}.
+      {{ t('pending.text', { expiry: dateTime(payment.validUntil) }) }}
     </AppText>
 
     <!-- FIB can take a few minutes to report a payment. Cancelling in that window used
@@ -55,24 +45,22 @@ const expiry = computed(() => {
     >
       <AppIconsax name="InfoCircle" color="var(--status-blocked-text)" :size="16" class="mt-0.5 shrink-0" />
       <AppText size="13" :style="`color:var(--text-body)`">
-        <strong>Already paid?</strong> Don't cancel — FIB can take up to a day or two to
-        confirm. We keep checking in the background and your plan activates on its own.
-        Cancelling is only for a payment you decided <em>not</em> to make.
+        <strong>{{ t('pending.paidQuestion') }}</strong> {{ t('pending.paidNote') }}
       </AppText>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <AppButton
         variant="primary" size="36" radius="8"
         icon="ScanBarcode" :icon-config="{ color: 'white', size: 16 }"
-        text="Show QR code"
+        :text="t('pending.show')"
         class="flex-1 justify-center"
         @click="$emit('show')"
       />
       <AppButton
         variant="secondary" size="36" radius="8"
         icon="CloseCircle" :icon-config="{ color: '#ef4444', size: 16 }"
-        text="Cancel payment"
+        :text="t('pending.cancel')"
         class="flex-1 justify-center"
         style="color:#ef4444;border-color:rgba(239,68,68,0.4)"
         :loading="cancelling"

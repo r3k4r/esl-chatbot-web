@@ -37,5 +37,6 @@ useHead({
     </main>
     <LayoutsFooter />
     <AppScrollToTopButton />
+    <LayoutsFloatingScrollbar />
   </div>
 </template>

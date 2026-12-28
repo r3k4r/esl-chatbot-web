@@ -23,9 +23,12 @@
             class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px]"
             :class="item.active ? 'bg-brand-primary/10 font-medium text-text-heading' : 'text-text-body'"
           >
-            <Icon :icon="item.icon" width="15" :class="item.active ? 'text-brand-primary' : ''" />
+            <AppIconsax :name="item.icon" type="bold" :size="17" :style="`--hue:${item.hue}`" :class="item.active ? 'text-brand-primary' : 'hue-icon'" />
             <span class="flex-1">{{ item.label }}</span>
             <span v-if="item.badge" class="rounded-md bg-brand-primary px-1.5 text-[11px] font-semibold text-neutral-50">{{ item.badge }}</span>
+          </div>
+          <div class="mt-auto flex items-center gap-2.5 border-t border-border-inner px-2.5 pt-3 text-[13px] text-text-body">
+            <AppIconsax name="Wallet2" :size="17" /> Billing
           </div>
         </aside>
 
@@ -51,14 +54,16 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import { SECTION_HUES } from '~/common/data/section-hues'
+import type { SvgBasedIconName } from '~/common/types/iconsax-types'
 
-const NAV = [
-  { label: 'Dashboard', icon: 'lucide:house', active: true },
-  { label: 'Classes', icon: 'lucide:book-open' },
-  { label: 'AI Chat', icon: 'lucide:messages-square' },
-  { label: 'Voice Lab', icon: 'lucide:mic' },
-  { label: 'Vocabulary', icon: 'lucide:book-a', badge: 12 },
-  { label: 'Goals', icon: 'lucide:flag' },
+const NAV: { label: string; icon: SvgBasedIconName; hue: number; active?: boolean; badge?: number }[] = [
+  { label: 'Dashboard', icon: 'Home2', hue: SECTION_HUES.dashboard, active: true },
+  { label: 'Classes', icon: 'BookSaved', hue: SECTION_HUES.classes },
+  { label: 'AI Chat', icon: 'Messages', hue: SECTION_HUES.chat },
+  { label: 'Voice Lab', icon: 'Microphone', hue: SECTION_HUES.voice },
+  { label: 'Vocabulary', icon: 'Book1', hue: SECTION_HUES.vocab, badge: 12 },
+  { label: 'Goals', icon: 'Flag', hue: SECTION_HUES.goals },
 ]
 </script>
 

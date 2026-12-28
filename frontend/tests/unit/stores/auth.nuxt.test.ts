@@ -222,7 +222,20 @@ describe('auth store', () => {
       await store.fetchUser()
 
       expect(store.getIsAuthenticated).toBe(false)
+      expect(store.isCheckedUser).toBe(false) // unknown, not "signed out"
       expect(localStorage.getItem('refreshToken')).toBe('ref-1')
+    })
+
+    it('keeps the user on screen when a re-check gets no answer', async () => {
+      localStorage.setItem('accessToken', 'acc-1')
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Failed to fetch')))
+      const store = useAuthStore()
+      store.setUserFromResponse(sampleUser() as never)
+
+      await store.fetchUser()
+
+      expect(store.getIsAuthenticated).toBe(true)
+      expect(store.getUser.username).toBe('student_ali')
     })
   })
 
@@ -231,7 +244,7 @@ describe('auth store', () => {
     store.setUserFromResponse({ ...sampleUser({ role: 'TUTOR' }), password: 'leak', extra: 1 } as never)
     expect(store.getUser).toEqual({
       id: 'u-student', username: 'student_ali', email: 'ali@tutelage.com', displayName: 'Ali', role: 'TUTOR',
-      avatarUrl: '', isActive: true, emailVerified: true, subscription: { plan: 'PREMIUM', status: 'ACTIVE' },
+      avatarUrl: '', isActive: true, emailVerified: true, guideSeenAt: null, subscription: { plan: 'PREMIUM', status: 'ACTIVE' },
     })
     expect(store.userCurrentRole).toBe('TUTOR')
   })

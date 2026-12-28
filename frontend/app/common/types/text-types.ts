@@ -1,9 +1,9 @@
 export type TextSize =
   | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '20' | '22' | '24' | '30' | '32' | '36' | '40' | '48'
   // Responsive landing-page hero/section sizes: base / sm / lg
-  | 'section-h2'   // 40px base → 52px sm (Features, HowItWorks, Dashboard, Pricing titles)
-  | 'hero-h1'      // 44px base → 64px sm → 78px lg (Hero headline)
-  | 'cta-h2'       // 44px base → 68px sm (Final CTA headline)
+  | 'section-h2'   // 40px base → 52px sm, smaller on short laptop screens, see --fit in main.css (Features, HowItWorks, Dashboard, Pricing titles)
+  | 'hero-h1'      // 44px base → 64px sm → 78px lg, × --fit (Hero headline)
+  | 'cta-h2'       // 44px base → 68px sm, × --fit (Final CTA headline)
   | 'price'        // 52px (pricing amount)
 
 export type TextWeight = 'normal' | 'medium' | 'semibold' | 'bold'
@@ -51,9 +51,9 @@ export const sizeClasses: Record<TextSize, string> = {
   '40': 'lg:text-4.5xl text-3.5xl',
   '48': 'lg:text-5xl text-4.5xl',
   // Responsive landing-page sizes — preserve the EXACT same responsive steps as the original design
-  'section-h2': 'text-[40px] sm:text-[52px]',
-  'hero-h1':    'text-[44px] sm:text-[64px] lg:text-[78px]',
-  'cta-h2':     'text-[44px] sm:text-[68px]',
+  'section-h2': 'text-[40px] sm:text-[52px] md-lg:text-[length:calc(52*var(--fit))]',
+  'hero-h1':    'text-[44px] sm:text-[64px] lg:text-[length:calc(78*var(--fit))]',
+  'cta-h2':     'text-[44px] sm:text-[68px] md-lg:text-[length:calc(68*var(--fit))]',
   'price':      'text-[52px]',
 }
 

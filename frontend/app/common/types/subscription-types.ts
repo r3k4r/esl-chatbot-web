@@ -7,46 +7,6 @@ export type { Subscription, FibSubscription }
 export type PlanId = 'FREE' | 'GOLD' | 'PREMIUM'
 export type IntervalMonths = 1 | 3 | 6 | 12
 
-export interface PlanMeta {
-  id: PlanId
-  name: string
-  color: string
-  features: string[]
-  sessionsPerDay: number
-  msgsPerSession: number
-  model: string
-}
-
-export const PLAN_META: Record<PlanId, PlanMeta> = {
-  FREE: {
-    id: 'FREE',
-    name: 'Free',
-    color: 'var(--text-muted)',
-    features: ['3 sessions/day', '20 msgs/session', 'Gemini Flash-Lite', 'Basic vocabulary SRS'],
-    sessionsPerDay: 3,
-    msgsPerSession: 20,
-    model: 'Gemini 2.5 Flash-Lite',
-  },
-  GOLD: {
-    id: 'GOLD',
-    name: 'Gold',
-    color: '#f59e0b',
-    features: ['15 sessions/day', '100 msgs/session', 'Gemini Flash', 'Full vocabulary SRS', 'Progress analytics'],
-    sessionsPerDay: 15,
-    msgsPerSession: 100,
-    model: 'Gemini 2.5 Flash',
-  },
-  PREMIUM: {
-    id: 'PREMIUM',
-    name: 'Premium',
-    color: 'var(--color-brand-primary)',
-    features: ['50 sessions/day', '150 msgs/session', 'GPT-5 mini', 'Full vocabulary SRS', 'Advanced analytics', 'Priority voice TTS'],
-    sessionsPerDay: 50,
-    msgsPerSession: 150,
-    model: 'GPT-5 mini',
-  },
-}
-
 // Landing-page pricing card: structural ids + localized copy (see Pages/Home/Pricing.vue).
 export interface PricingPlan {
   id: 'starter' | 'gold' | 'premium'
@@ -57,13 +17,6 @@ export interface PricingPlan {
   description: string
   features: string[]
   cta: string
-}
-
-export const INTERVAL_LABELS: Record<IntervalMonths, string> = {
-  1: '1 month',
-  3: '3 months',
-  6: '6 months',
-  12: '1 year',
 }
 
 // Prices in IQD — must stay in sync with backend PLAN_AMOUNTS_IQD

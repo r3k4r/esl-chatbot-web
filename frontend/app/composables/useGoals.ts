@@ -37,14 +37,15 @@ export interface UpdateGoalInput {
   actionPlan?: string | null
 }
 
-export function useGoals() {
+/** The caller's own goals, or with `studentId` the goals of a student in their class (tutor/admin). */
+export function useGoals(studentId?: Ref<string>) {
   const goals = ref<Goal[]>([])
   const total = ref(0)
   const loading = ref(false)
   const submitting = ref(false)
   const error = ref<string | null>(null)
 
-  // ── Filters ────────────────────────────────────────────────────────────────
+  // ── Filters (in the browser, so the counts and badges always see every goal) ────────────────────────────────────────────────────────────────
   const filterStatus = ref<GoalStatus | ''>('')
   const filterType = ref<GoalType | ''>('')
 
@@ -52,9 +53,8 @@ export function useGoals() {
   async function fetchGoals() {
     loading.value = true
     error.value = null
-    const params = new URLSearchParams({ limit: '50' })
-    if (filterStatus.value) params.set('status', filterStatus.value)
-    if (filterType.value) params.set('type', filterType.value)
+    const params = new URLSearchParams({ limit: '100' })
+    if (studentId) params.set('studentId', studentId.value)
 
     const res = await useHttp<{ success: boolean; message: string; data: Goal[] }>({
       method: 'GET',
@@ -125,13 +125,18 @@ export function useGoals() {
     return false
   }
 
-  // ── Computed stats ─────────────────────────────────────────────────────────
-  const activeGoals = computed(() => goals.value.filter((g) => g.status === 'ACTIVE'))
-  const completedGoals = computed(() => goals.value.filter((g) => g.status === 'COMPLETED'))
-  const pausedGoals = computed(() => goals.value.filter((g) => g.status === 'PAUSED'))
+  const ofType = computed(() => goals.value.filter((g) => !filterType.value || g.type === filterType.value))
+  const shownGoals = computed(() => ofType.value.filter((g) => !filterStatus.value || g.status === filterStatus.value))
+  const statusCounts = computed(() => {
+    const counts: Record<GoalStatus | '', number> = { '': ofType.value.length, ACTIVE: 0, COMPLETED: 0, PAUSED: 0, CANCELLED: 0 }
+    for (const g of ofType.value) counts[g.status]++
+    return counts
+  })
 
   return {
     goals,
+    shownGoals,
+    statusCounts,
     total,
     loading,
     submitting,
@@ -142,8 +147,5 @@ export function useGoals() {
     createGoal,
     updateGoal,
     deleteGoal,
-    activeGoals,
-    completedGoals,
-    pausedGoals,
   }
 }

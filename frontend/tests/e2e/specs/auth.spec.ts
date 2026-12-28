@@ -1,4 +1,4 @@
-import { test, expect, visit, USERS } from '../support/fixtures'
+import { test, expect, visit, waitForHydration, USERS } from '../support/fixtures'
 import { PASSWORD } from '../../fixtures/api'
 import type { Page } from '@playwright/test'
 
@@ -243,6 +243,34 @@ test.describe('Route guards', () => {
     // SSR wrote the new access token to the cookie and the browser picked it up.
     expect((await context.cookies()).find((c) => c.name === 'accessToken')?.value).toBe('e2e-student')
     await expect.poll(() => page.evaluate(() => localStorage.getItem('accessToken'))).toBe('e2e-student')
+  })
+
+  // Regression: any hiccup of the API during a refresh sent people to the sign-in page.
+  test('a refresh while the API is down keeps the session and offers Try again', async ({ page, context, baseURL }) => {
+    const cookies = (refreshToken: string) => [
+      { name: 'accessToken', value: 'expired-token', url: baseURL! },
+      { name: 'refreshToken', value: refreshToken, url: baseURL! },
+    ]
+    await context.addCookies(cookies('e2e-refresh-outage'))
+    const res = await page.goto('/dashboard/users')
+    expect(res?.status()).toBe(503)
+    await expect(page.getByText("We couldn't reach the server")).toBeVisible()
+    await expect(page).toHaveURL(/\/dashboard\/users$/)
+    expect((await context.cookies()).find((c) => c.name === 'refreshToken')?.value).toBe('e2e-refresh-outage')
+
+    await context.addCookies(cookies('e2e-refresh-admin')) // the API is back
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByText("We couldn't reach the server")).toHaveCount(0)
+    await expect(page).toHaveURL(/\/dashboard\/users$/)
+  })
+
+  test('an unknown address shows the not-found page', async ({ page }) => {
+    const res = await page.goto('/no-such-page')
+    expect(res?.status()).toBe(404)
+    await page.getByRole('link', { name: 'Go to the home page' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByText("This page doesn't exist")).toHaveCount(0)
   })
 
   test('the browser refreshes the access token shortly before it expires', async ({ page, loginAs }) => {

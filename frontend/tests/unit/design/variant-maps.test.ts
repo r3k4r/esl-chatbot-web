@@ -14,9 +14,9 @@ describe('button design maps', () => {
     }
   })
 
-  it('primary-coloured variants use white text (brand rule)', () => {
-    expect(variantClasses.primary).toContain('text-neutral-50')
-    expect(variantClasses.ink).toContain('text-neutral-50')
+  it('yellow variants use white text (brand rule)', () => {
+    expect(variantClasses.primary.split(' ')).toContain('text-white')
+    expect(variantClasses.brand.split(' ')).toContain('text-white')
   })
 
   it('every size and radius maps to a non-empty class', () => {

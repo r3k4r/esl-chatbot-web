@@ -1,20 +1,14 @@
-<!--
-  TODO(ISS-006): the Free card says "20 msgs/session" (i18n pricing.plans…features) but the
-  AI Conversation FAQ says "20 messages a day" (featurePages…faq). The real FREE rule is
-  20 messages per session AND a 20-message daily cap (see PLAN_LIMITS in common/data/plan-limits.ts).
-  Pick one wording for both places in en.json + ku.json.
--->
 <template>
-  <section id="pricing" class="bg-brand-muted/60 py-28 sm:py-36 border-y border-neutral-200/70">
+  <section id="pricing" class="bg-brand-muted/60 py-28 sm:py-36 md-lg:py-[calc(144*var(--fit))] border-y border-neutral-200/70">
     <div class="container-lg layout-padding-lg">
       <LayoutsSectionHeader :eyebrow="t('pricing.eyebrow')" :title="t('pricing.title')" align="center"
-        wrapper-class="mb-16 md-lg:mb-20" title-class="text-balance" />
+        wrapper-class="mb-16 md-lg:mb-[calc(80*var(--fit))]" title-class="text-balance" />
 
       <div class="grid md-lg:grid-cols-3 gap-5 items-stretch max-w-md md-lg:max-w-7xl mx-auto">
         <PagesHomePricingCard v-for="plan in plans" :key="plan.id" :plan="plan" :href="ctaHref(plan)" />
       </div>
 
-      <AppText size="14" color="brand-sub" class-list="text-center mt-16">
+      <AppText size="14" color="brand-sub" class-list="text-center mt-16 md-lg:mt-[calc(64*var(--fit))]">
         {{ t('pricing.footnote') }}
       </AppText>
     </div>

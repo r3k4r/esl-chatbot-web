@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { FibPaymentRecord } from '~/common/types/subscription-types'
-import { PLAN_META, INTERVAL_LABELS } from '~/common/types/subscription-types'
 
 // Users could see a plan and a price but had no record of what they were actually
 // charged, which makes any billing question impossible to answer for themselves.
 const { listFibPayments } = useSubscription()
+const { t, planName, interval, money, date } = useBillingText()
 
 const payments = ref<FibPaymentRecord[]>([])
 const loading = ref(true)
@@ -15,36 +15,25 @@ onMounted(async () => {
   loading.value = false
 })
 
-function fmtIQD(n: number) {
-  return n.toLocaleString('en-IQ') + ' IQD'
-}
-
-function fmtDate(iso: string | null) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('en-IQ', {
-    year: 'numeric', month: 'short', day: 'numeric',
-  })
-}
-
 // What actually happened to the user's money, in their words. Order matters: the
 // "we don't know yet" states must be caught before the definitive ones, because FIB
 // settlement can take one to two days and telling someone their payment failed when
 // it is merely slow is how people end up paying twice.
 function outcome(p: FibPaymentRecord): { label: string; bg: string; color: string } {
   if (p.wasCharged && p.fibStatus === 'CANCELLED') {
-    return { label: 'Paid · cancelled', bg: 'var(--status-inactive-bg)', color: 'var(--status-inactive-text)' }
+    return { label: t('history.paidCancelled'), bg: 'var(--status-inactive-bg)', color: 'var(--status-inactive-text)' }
   }
   if (p.wasCharged) {
-    return { label: 'Paid', bg: 'var(--status-active-bg)', color: 'var(--status-active-text)' }
+    return { label: t('history.paid'), bg: 'var(--status-active-bg)', color: 'var(--status-active-text)' }
   }
   if (p.fibStatus === 'DRAFT' && p.awaitingConfirmation) {
-    return { label: 'Awaiting payment', bg: 'var(--surface-raised)', color: 'var(--text-muted)' }
+    return { label: t('history.awaiting'), bg: 'var(--surface-raised)', color: 'var(--text-muted)' }
   }
   // Never activated, but we are still polling FIB about it — genuinely unknown.
   if (p.awaitingConfirmation) {
-    return { label: 'Checking with FIB', bg: 'var(--status-blocked-bg)', color: 'var(--status-blocked-text)' }
+    return { label: t('history.checking'), bg: 'var(--status-blocked-bg)', color: 'var(--status-blocked-text)' }
   }
-  return { label: 'No payment received', bg: 'var(--status-inactive-bg)', color: 'var(--status-inactive-text)' }
+  return { label: t('history.none'), bg: 'var(--status-inactive-bg)', color: 'var(--status-inactive-text)' }
 }
 
 // Shown under any row we are still unsure about, so the user knows the system is
@@ -63,10 +52,10 @@ const isUnresolved = (p: FibPaymentRecord) => !p.wasCharged && p.awaitingConfirm
       </div>
       <div>
         <AppText size="14" weight="semibold" class-list="block" :style="`color:var(--text-heading)`">
-          Payment history
+          {{ t('history.title') }}
         </AppText>
         <AppText size="13" :style="`color:var(--text-muted)`">
-          Every payment you've started, and what happened to it
+          {{ t('history.subtitle') }}
         </AppText>
       </div>
     </div>
@@ -80,8 +69,8 @@ const isUnresolved = (p: FibPaymentRecord) => !p.wasCharged && p.awaitingConfirm
         <AppIconsax name="Receipt2" color="var(--color-text-subtle)" :size="28" />
       </UiEmptyMedia>
       <UiEmptyContent>
-        <UiEmptyTitle>No payments yet</UiEmptyTitle>
-        <UiEmptyDescription>Your FIB payments will appear here once you subscribe.</UiEmptyDescription>
+        <UiEmptyTitle>{{ t('history.emptyTitle') }}</UiEmptyTitle>
+        <UiEmptyDescription>{{ t('history.emptyText') }}</UiEmptyDescription>
       </UiEmptyContent>
     </UiEmpty>
 
@@ -95,7 +84,7 @@ const isUnresolved = (p: FibPaymentRecord) => !p.wasCharged && p.awaitingConfirm
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <AppText size="14" weight="semibold" :style="`color:var(--text-heading)`">
-              {{ PLAN_META[p.plan].name }} · {{ INTERVAL_LABELS[p.intervalMonths] }}
+              {{ planName(p.plan) }} · {{ interval(p.intervalMonths) }}
             </AppText>
             <span
               class="text-[12px] font-semibold px-2 py-0.5 rounded-md font-poppins"
@@ -105,23 +94,22 @@ const isUnresolved = (p: FibPaymentRecord) => !p.wasCharged && p.awaitingConfirm
             </span>
           </div>
           <AppText size="13" class-list="block mt-0.5" :style="`color:var(--text-muted)`">
-            Started {{ fmtDate(p.createdAt) }}
-            <template v-if="p.activatedAt"> · Activated {{ fmtDate(p.activatedAt) }}</template>
-            <template v-if="p.cancelledAt"> · Cancelled {{ fmtDate(p.cancelledAt) }}</template>
+            {{ t('history.started', { date: date(p.createdAt) }) }}
+            <template v-if="p.activatedAt"> · {{ t('history.activated', { date: date(p.activatedAt) }) }}</template>
+            <template v-if="p.cancelledAt"> · {{ t('history.cancelled', { date: date(p.cancelledAt) }) }}</template>
           </AppText>
           <AppText
             v-if="isUnresolved(p)"
             size="13" class-list="block mt-1" :style="`color:var(--text-muted)`"
           >
-            If you paid this, don't pay again — FIB can take a day or two to confirm, and
-            your plan activates automatically when it does.
+            {{ t('history.unresolved') }}
           </AppText>
         </div>
         <AppText
           size="14" weight="bold" class-list="shrink-0"
           :style="`color:${p.wasCharged ? 'var(--text-heading)' : 'var(--text-subtle)'}`"
         >
-          {{ fmtIQD(p.amountIQD) }}
+          {{ money(p.amountIQD) }}
         </AppText>
       </div>
     </div>

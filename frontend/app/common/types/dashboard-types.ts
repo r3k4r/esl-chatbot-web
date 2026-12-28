@@ -20,6 +20,8 @@ export interface DashboardNavItem {
   id: DashboardNavId
   label: string
   icon: SvgBasedIconName
+  /** Section colour (SECTION_HUES); none = grey */
+  hue?: number
   badge?: number
   path: string
 }
@@ -42,6 +44,7 @@ export interface ChatMessage {
   type?: 'TEXT' | 'VOICE'
   audioUrl?: string | null    // R2 URL for stored voice audio (TTS reply or user recording), from a fetched session
   audioBase64?: string | null  // TTS audio for AI voice replies, streamed live during a voice turn
+  newWords?: string[]          // words this turn added to the flashcards (AI replies, live only, gone after a reload)
   correction?: {
     original: string
     suggested: string

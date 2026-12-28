@@ -1196,7 +1196,7 @@ export interface paths {
         put?: never;
         /**
          * Login with username and password
-         * @description Standard email/password login. Returns an access token (20m) and a refresh token (1h), each with its expiry. If the account was created with Google Sign-In (no password), a 400 is returned with a clear message directing the user to Google login.
+         * @description Standard email/password login. Returns an access token (20m) and a refresh token (7d), each with its expiry. If the account was created with Google Sign-In (no password), a 400 is returned with a clear message directing the user to Google login.
          */
         post: {
             parameters: {
@@ -4318,7 +4318,7 @@ export interface paths {
         head?: never;
         /**
          * Update a goal
-         * @description Update description, target, difficulty, status, progress, targetDate, or actionPlan. Setting status to COMPLETED auto-sets completedDate and progress to 100.
+         * @description Update description, target, difficulty, status, progress, targetDate, or actionPlan. Setting status to COMPLETED auto-sets completedDate and progress to 100. A goal given by a teacher or admin can only be changed or completed by the one who gave it, or an admin. Progress is counted from the student's practice; a sent `progress` is only kept for GRAMMAR goals, which can't be counted.
          */
         patch: {
             parameters: {
@@ -4359,7 +4359,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Unauthorized"];
-                /** @description No access, or a student editing (not just progress/status) a goal a teacher or admin gave them */
+                /** @description No access, or a student changing a goal a teacher or admin gave them */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4422,6 +4422,8 @@ export interface paths {
                                 model: string;
                                 /** Format: date-time */
                                 expiresAt: string;
+                                /** @description Play the tutor's voice slower from the start (A1/A2 learner) */
+                                slow: boolean;
                             };
                         };
                     };
@@ -4542,6 +4544,8 @@ export interface paths {
                                 } | null;
                                 /** @description FREE messages left today; null = no cap */
                                 remainingMessages: number | null;
+                                /** @description Play the next answers slower (beginner or the student asked for it); null = keep the current speed */
+                                slow: boolean | null;
                             };
                         };
                     };
@@ -4747,6 +4751,8 @@ export interface paths {
                                     createdAt?: string;
                                 };
                                 evaluation?: components["schemas"]["MessageEvaluation"];
+                                /** @description Words from this message that were just added to the student's flashcards. Empty when none are new. */
+                                newWords?: string[];
                             };
                         };
                     };
@@ -4912,6 +4918,8 @@ export interface paths {
                                     pronunciationScore?: number | null;
                                     pronunciationIssues?: Record<string, never>[] | null;
                                 };
+                                /** @description Words from this message that were just added to the student's flashcards. Empty when none are new. */
+                                newWords?: string[];
                                 /** @description Base64-encoded MP3 audio of the AI reply. Null if TTS not configured. */
                                 audioBase64?: string | null;
                                 /** @description Pronunciation assessment detail (GOLD+PREMIUM only; null for Dev/FREE or MP4 audio) */
@@ -7765,6 +7773,19 @@ export interface paths {
                                         lastPracticeAt?: string | null;
                                     }[];
                                     inactiveCount?: number;
+                                    /** @description Goals this tutor gave whose target is reached or whose date has passed */
+                                    goals?: {
+                                        /** Format: uuid */
+                                        goalId?: string;
+                                        /** Format: uuid */
+                                        userId?: string;
+                                        /** Format: uuid */
+                                        classId?: string;
+                                        studentName?: string;
+                                        description?: string;
+                                        progress?: number;
+                                        reached?: boolean;
+                                    }[];
                                 };
                                 classes?: {
                                     /** Format: uuid */
@@ -9502,7 +9523,10 @@ export interface components {
             difficulty?: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | null;
             /** @enum {string} */
             status?: "ACTIVE" | "COMPLETED" | "PAUSED" | "CANCELLED";
+            /** @description Counted from the student's practice since startDate */
             progress?: number;
+            /** @description How much of `target` is done; null for GRAMMAR and finished goals */
+            current?: number | null;
             actionPlan?: string | null;
             /** Format: date-time */
             startDate?: string;
@@ -9608,7 +9632,7 @@ export interface components {
         AuthTokens: {
             /** @description JWT access token — expires in 20 minutes (JWT_ACCESS_EXPIRES). Send as Bearer token in Authorization header. */
             accessToken?: string;
-            /** @description JWT refresh token — expires in 1 hour (JWT_REFRESH_EXPIRES) and is rotated by POST /auth/refresh once half its lifetime is used. Store securely (httpOnly cookie or secure storage). */
+            /** @description JWT refresh token — expires in 7 days (JWT_REFRESH_EXPIRES) and is rotated by POST /auth/refresh once half its lifetime is used. Store securely (httpOnly cookie or secure storage). */
             refreshToken?: string;
             /** Format: date-time */
             accessTokenExpiresAt?: string;

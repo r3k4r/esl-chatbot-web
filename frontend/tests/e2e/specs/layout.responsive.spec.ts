@@ -43,7 +43,7 @@ for (const [persona, path] of APP_PAGES) {
 
 test('landing navigation adapts: inline links on desktop, menu on small screens', async ({ page }) => {
   await visit(page, '/')
-  const inlineNav = page.locator('header nav')
+  const inlineNav = page.locator('header nav').first()
   const menuButton = page.getByRole('button', { name: 'Toggle menu' })
   const width = page.viewportSize()!.width
 
@@ -57,6 +57,21 @@ test('landing navigation adapts: inline links on desktop, menu on small screens'
     await expect(pricing).toBeVisible()
     await pricing.click()
     await expect(page).toHaveURL(/#pricing$/)
+  }
+})
+
+// Regression: the list opened off the screen edge, so the other language couldn't be seen.
+test('the phone menu shows both languages, in English and in Kurdish', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 1024, 'phone menu only')
+  await visit(page, '/')
+  await page.getByRole('button', { name: 'Toggle menu' }).click()
+  for (const [pick, dir] of [[/کوردی/, 'rtl'], [/English/, 'ltr']] as const) {
+    await page.getByRole('button', { name: 'Select language' }).filter({ visible: true }).last().click()
+    for (const name of [/English/, /کوردی/]) {
+      await expect(page.getByRole('option', { name })).toBeInViewport({ ratio: 1 })
+    }
+    await page.getByRole('option', { name: pick }).click()
+    await expect(page.locator('html')).toHaveAttribute('dir', dir)
   }
 })
 

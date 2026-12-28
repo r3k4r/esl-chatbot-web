@@ -24,6 +24,7 @@ interface SingleResponse<T> {
 interface SendMessageResult {
   userMessage: ChatMessage
   assistantMessage: ChatMessage
+  newWords?: string[]   // words just added to the student's flashcards
   evaluation: MessageEvaluation
 }
 

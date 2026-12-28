@@ -171,7 +171,8 @@ onMounted(load)
 </script>
 
 <template>
-  <!-- Column flex so the tabs card can grow to the bottom of the screen (flex-1 below). -->
+  <!-- Column flex so the tabs card can grow to the bottom of the screen. Cards with
+       overflow-hidden must not shrink (shrink-0), or long content is cut off instead of scrolling. -->
   <div class="flex h-full flex-col overflow-y-auto page-padding">
 
     <!-- Back + header -->
@@ -285,7 +286,7 @@ onMounted(load)
       </div>
 
       <!-- Class code (tutor/admin) -->
-      <div v-if="isTutorOrAdmin && !isArchived" class="dash-card overflow-hidden mb-6 animate-card-enter"
+      <div v-if="isTutorOrAdmin && !isArchived" class="dash-card shrink-0 overflow-hidden mb-6 animate-card-enter"
         style="--delay:80ms">
         <div class="px-5 py-3 flex items-center justify-between"
           style="background:var(--surface-raised);border-bottom:1px solid var(--border-inner)">
@@ -332,7 +333,7 @@ onMounted(load)
       </div>
 
       <!-- Tabs card -->
-      <div class="dash-card flex-1 overflow-hidden animate-card-enter" style="--delay:120ms">
+      <div class="dash-card grow shrink-0 overflow-hidden animate-card-enter" style="--delay:120ms">
         <div class="flex overflow-x-auto" style="border-bottom:1px solid var(--border-inner)">
           <button v-for="tab in visibleTabs" :key="tab.key"
             class="flex items-center gap-1.5 px-5 py-3.5 text-[13px] font-semibold font-poppins transition-colors relative shrink-0 cursor-pointer"

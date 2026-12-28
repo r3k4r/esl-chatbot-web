@@ -23,11 +23,11 @@
         }" />
     </div>
 
-    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36">
+    <div class="relative container-lg layout-padding-lg pt-36 pb-28 sm:pb-36 lg:py-[calc(144*var(--fit))]">
       <div class="grid lg:grid-cols-12 gap-14 items-center">
         <div class="lg:col-span-7 text-center lg:text-start">
           <div
-            class="inline-flex items-center gap-2 rounded-full bg-neutral-50/4 border border-neutral-50/10 ps-2 pe-3.5 py-1 mb-7">
+            class="inline-flex items-center gap-2 rounded-full bg-neutral-50/4 border border-neutral-50/10 ps-2 pe-3.5 py-1 mb-7 lg:mb-[calc(28*var(--fit))]">
             <div
               class="inline-flex items-center gap-1 bg-brand-primary/15 text-brand-primary px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wider uppercase">
               <Icon icon="lucide:sparkles" width="10" />
@@ -45,11 +45,11 @@
             <span class="text-neutral-50/90">{{ t('hero.titleTrail') }}</span>
           </AppText>
 
-          <AppText size="18" color="white-60" class-list="mt-6 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          <AppText size="18" color="white-60" class-list="mt-6 lg:mt-[calc(24*var(--fit))] max-w-xl mx-auto lg:mx-0 leading-relaxed">
             {{ t('hero.subtitle') }}
           </AppText>
 
-          <div class="mt-9 flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
+          <div class="mt-9 lg:mt-[calc(36*var(--fit))] flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
             <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="52" radius="12"
               class-list="text-[14px] gap-2 px-5 w-full sm:w-auto">
               <span>{{ signedIn ? t('nav.goToDashboard') : t('hero.ctaPrimary') }}</span>
@@ -62,7 +62,7 @@
             </AppButton>
           </div>
 
-          <div class="mt-8 flex flex-wrap items-center gap-5 justify-center lg:justify-start">
+          <div class="mt-8 lg:mt-[calc(32*var(--fit))] flex flex-wrap items-center gap-5 justify-center lg:justify-start">
             <div v-for="item in checks" :key="item" class="flex items-center gap-1.5 text-[12px] text-neutral-50/40">
               <Icon icon="lucide:check" width="12" class="text-brand-primary" />
               <AppText size="12" color="white" class-list="text-neutral-50/40">{{ item }}</AppText>
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <div class="mt-24 sm:mt-28">
+      <div class="mt-24 sm:mt-28 lg:mt-[calc(112*var(--fit))]">
         <AppText size="11" color="white" class-list="text-center uppercase tracking-[0.2em] text-neutral-50/35 mb-6">
           {{ learners ? t('hero.trustedBy', { count: learners }) : t('hero.trustedByNoCount') }}
         </AppText>

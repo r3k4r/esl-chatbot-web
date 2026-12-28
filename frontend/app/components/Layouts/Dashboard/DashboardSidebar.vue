@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { DashboardNavItem } from '~/common/types/dashboard-types'
+import { SECTION_HUES } from '~/common/data/section-hues'
 import { useAuthStore } from '~~/stores/auth'
 
 const props = defineProps<{
@@ -32,30 +33,25 @@ watch(() => route.path, () => {
 const primaryNav = computed<DashboardNavItem[]>(() => {
   const adminOnly: DashboardNavItem[] = isAdmin.value
     ? [
-      { id: 'users', label: 'Users', icon: 'People', path: '/dashboard/users' },
-      { id: 'learning', label: 'Learning', icon: 'Teacher', path: '/dashboard/learning' },
-      { id: 'revenue', label: 'Revenue', icon: 'MoneyRecive', path: '/dashboard/revenue' },
+      { id: 'users', label: 'Users', icon: 'People', hue: SECTION_HUES.users, path: '/dashboard/users' },
+      { id: 'learning', label: 'Learning', icon: 'Teacher', hue: SECTION_HUES.learning, path: '/dashboard/learning' },
+      { id: 'revenue', label: 'Revenue', icon: 'MoneyRecive', hue: SECTION_HUES.revenue, path: '/dashboard/revenue' },
     ]
     : []
-  // Billing is a personal-subscription page — irrelevant for staff.
-  const billing: DashboardNavItem[] = isStaff.value
-    ? []
-    : [{ id: 'billing', label: 'Billing', icon: 'Wallet2', path: '/dashboard/billing' }]
   // Learner features — hidden for staff.
   const learnerNav: DashboardNavItem[] = isStaff.value
     ? []
     : [
-      { id: 'chat', label: 'AI Chat', icon: 'Messages', path: '/dashboard/chat' },
-      { id: 'voice', label: 'Voice Lab', icon: 'Microphone', path: '/dashboard/voice' },
-      { id: 'vocab', label: 'Vocabulary', icon: 'Book1', path: '/dashboard/vocab', badge: vocabDueCount.value },
-      { id: 'goals', label: 'Goals', icon: 'Flag', path: '/dashboard/goals' },
+      { id: 'chat', label: 'AI Chat', icon: 'Messages', hue: SECTION_HUES.chat, path: '/dashboard/chat' },
+      { id: 'voice', label: 'Voice Lab', icon: 'Microphone', hue: SECTION_HUES.voice, path: '/dashboard/voice' },
+      { id: 'vocab', label: 'Vocabulary', icon: 'Book1', hue: SECTION_HUES.vocab, path: '/dashboard/vocab', badge: vocabDueCount.value },
+      { id: 'goals', label: 'Goals', icon: 'Flag', hue: SECTION_HUES.goals, path: '/dashboard/goals' },
     ]
   return [
-    { id: 'dashboard', label: 'Dashboard', icon: 'Home2', path: '/dashboard' },
+    { id: 'dashboard', label: 'Dashboard', icon: 'Home2', hue: SECTION_HUES.dashboard, path: '/dashboard' },
     ...adminOnly,
-    { id: 'classes', label: 'Classes', icon: 'BookSaved', path: '/dashboard/classes' },
+    { id: 'classes', label: 'Classes', icon: 'BookSaved', hue: SECTION_HUES.classes, path: '/dashboard/classes' },
     ...learnerNav,
-    ...billing,
   ]
 })
 
@@ -117,7 +113,7 @@ function onRailClick() {
 
     <nav class="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-3">
       <LayoutsDashboardSidebarItem v-for="item in primaryNav" :key="item.id" :data-guide="`nav-${item.id}`" :to="item.path" :label="item.label"
-        :icon="item.icon" :badge="item.badge" :active="isActive(item.path)" :collapsed="collapsed" />
+        :icon="item.icon" :hue="item.hue" :badge="item.badge" :active="isActive(item.path)" :collapsed="collapsed" />
     </nav>
 
     <!-- Upgrade card — FREE plan students only, hidden on the collapsed rail -->
@@ -129,15 +125,20 @@ function onRailClick() {
           <AppText size="14" weight="semibold">Free plan</AppText>
         </div>
         <AppText size="14" color="neutral-600" class-list="mt-1 leading-snug dark:text-text-muted">
-          More sessions and a smarter tutor.
+          More conversations and a smarter tutor.
         </AppText>
         <AppText size="14" weight="semibold" color="brand-primary" class-list="mt-2 inline-flex items-center gap-1">
           Upgrade
           <AppIconsax name="ArrowRight" color="var(--color-brand-primary)" :size="16" />
         </AppText>
       </AppLink>
-
     </div>
+
+    <!-- Payment, apart from the learning pages. Personal subscriptions only, so not for staff. -->
+    <nav v-if="!isStaff" aria-label="Billing" class="shrink-0 border-t border-border-inner px-3 py-3">
+      <LayoutsDashboardSidebarItem data-guide="nav-billing" to="/dashboard/billing" label="Billing" icon="Wallet2"
+        :active="isActive('/dashboard/billing')" :collapsed="collapsed" />
+    </nav>
   </aside>
 </template>
 

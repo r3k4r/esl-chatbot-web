@@ -8,7 +8,7 @@ import { sampleUser } from '../helpers/fetch-mock'
 
 const plan = (overrides: Partial<PricingPlan> = {}): PricingPlan => ({
   id: 'gold', planKey: 'GOLD', featured: true, name: 'Gold', price: '25,000 IQD',
-  description: 'Serious learners', features: ['15 sessions/day', '100 msgs/session'], cta: 'Get Gold',
+  description: 'Serious learners', features: ['15 conversations a day', 'Smarter AI tutor'], cta: 'Get Gold',
   ...overrides,
 })
 
@@ -36,7 +36,7 @@ describe('PagesHomePricingCard', () => {
 
   it('lists every feature and links the CTA', async () => {
     const w = await mountSuspended(PricingCard, { props: { plan: plan(), href: '/signup?plan=GOLD' } })
-    expect(w.findAll('li').map((li) => li.text())).toEqual(['15 sessions/day', '100 msgs/session'])
+    expect(w.findAll('li').map((li) => li.text())).toEqual(['15 conversations a day', 'Smarter AI tutor'])
     const cta = w.find('a')
     expect(cta.text()).toContain('Get Gold')
     expect(cta.attributes('href')).toBe('/signup?plan=GOLD')
