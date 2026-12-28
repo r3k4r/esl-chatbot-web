@@ -6,7 +6,7 @@ English translation of the client's Kurdish PDF, "دووەم تێبینییەک�
 
 1. When you first open the website's landing page, the big button should be "Log in", not "Sign up".
 
-   **Our reply:** we recommend keeping "Get Started" as the big button, because most landing page visitors are new and have no account to log in to yet, and adding a smaller "Log in" button next to it for returning students.
+   **Our reply:** Done: the big button still says "Get Started", but it now opens the log in page, and new visitors can create an account from there with the "Create one" link.
 
 2. The Kurdish on the site is not natural. We will write it in Kurdish for you and put that in.
 

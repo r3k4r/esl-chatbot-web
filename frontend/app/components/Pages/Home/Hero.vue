@@ -50,7 +50,7 @@
           </AppText>
 
           <div class="mt-9 lg:mt-[calc(36*var(--fit))] flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
-            <AppButton :to="signedIn ? '/dashboard' : '/signup'" variant="brand" size="52" radius="12"
+            <AppButton :to="signedIn ? '/dashboard' : '/signin'" variant="brand" size="52" radius="12"
               class-list="text-[14px] gap-2 px-5 w-full sm:w-auto">
               <span>{{ signedIn ? t('nav.goToDashboard') : t('hero.ctaPrimary') }}</span>
               <Icon icon="lucide:arrow-right" width="14" class="rtl:rotate-180" />

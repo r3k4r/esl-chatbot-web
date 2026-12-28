@@ -43,11 +43,19 @@ for (const language of ['en', 'ku'] as const) {
   })
 }
 
+test('Get Started takes visitors to the sign-in page', async ({ page }) => {
+  await visit(page, '/')
+  await expect(page.locator('#cta a[href="/signin"]')).toBeVisible()
+  await page.locator('header').getByRole('link', { name: 'Get Started' }).filter({ visible: true }).click()
+  await expect(page).toHaveURL(/\/signin$/)
+  await expect(page.getByRole('link', { name: 'Create one' })).toBeVisible()
+})
+
 test('signed-in visitors get their dashboard instead', async ({ page, loginAs }) => {
   await loginAs('student')
   await visit(page, '/')
   await expect(page.locator('#cta a[href="/dashboard"]')).toBeVisible()
-  await expect(page.locator('#cta a[href="/signup"], header a[href="/signup"]')).toHaveCount(0)
+  await expect(page.locator('#cta a[href="/signin"], header a[href="/signin"]')).toHaveCount(0)
 })
 
 test('Billing sits at the bottom of the menu, for students only', async ({ page, loginAs }) => {
