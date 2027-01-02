@@ -117,16 +117,19 @@ function savings(months: IntervalMonths) {
 }
 
 // ─── Plan-change preview ──────────────────────────────────────────────────────
-// Mirrors carryOverDays() in backend/src/modules/subscriptions/subscriptions.service.ts
+// Mirrors carryOverDays() in backend/src/modules/subscriptions/subscriptions.pricing.ts
 // so the user sees what they'll get BEFORE paying. The backend response is the
 // authoritative number (it's what the payment dialog shows); this is the estimate.
 // Keep in sync with PLAN_PRICES_IQD, same as plan-limits.ts.
 const PLAN_RANK: Record<PlanId, number> = { FREE: 0, GOLD: 1, PREMIUM: 2 }
 const dailyRate = (p: PlanId) => (p === 'FREE' ? 0 : PLAN_PRICES_IQD[p][1] / 30)
 
-// Admin-managed (CASH) plans are settled off-platform — those users must contact
-// support rather than stack a FIB payment on top.
-const canBuy = computed(() => !(isActive.value && isCashProvider.value))
+// Admin-managed (CASH) plans are settled off-platform: while one runs, contact support rather
+// than stack a FIB payment on top. Free or an ended plan never stops anyone (same rule as the API).
+const canBuy = computed(() => !(
+  isActive.value && isCashProvider.value && currentPlan.value !== 'FREE'
+  && (!periodEnd.value || new Date(periodEnd.value) > new Date())
+))
 
 const pendingChange = computed<{ changeType: PlanChangeType; carryOverDays: number }>(() => {
   const end = periodEnd.value ? new Date(periodEnd.value) : null
