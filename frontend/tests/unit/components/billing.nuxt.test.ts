@@ -39,6 +39,38 @@ describe('buying a plan from Billing', () => {
   })
 })
 
+describe('the date on the current plan', () => {
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-IQ', { year: 'numeric', month: 'short', day: 'numeric' })
+  const panel = async (subscription: object) => {
+    mockApi()
+    return (await mountSuspended(SubscriptionPanel, { props: { subscription: plan({ plan: 'GOLD', ...subscription }) as never } })).text()
+  }
+
+  it('is the next payment, and also says how long the plan lasts when carried-over days make that later', async () => {
+    const text = await panel({ paymentProvider: 'FIB', nextChargeAt: inDays(30), currentPeriodEnd: inDays(38) })
+    expect(text).toContain(`Next payment${day(inDays(30))}`)
+    expect(text).toContain(`Your plan is active until ${day(inDays(38))}`)
+  })
+
+  it('is not written twice when the plan ends that same day', async () => {
+    const text = await panel({ paymentProvider: 'FIB', nextChargeAt: inDays(30), currentPeriodEnd: inDays(30) })
+    expect(text).toContain(`Next payment${day(inDays(30))}`)
+    expect(text).not.toContain('Your plan is active until')
+  })
+
+  it('never announces a payment when none is coming', async () => {
+    for (const subscription of [
+      { paymentProvider: 'CASH', nextChargeAt: null },
+      { paymentProvider: null, nextChargeAt: null, cancelAtPeriodEnd: true },
+      { paymentProvider: 'FIB' }, // the server doesn't know FIB's date yet
+    ]) {
+      const text = await panel({ ...subscription, currentPeriodEnd: inDays(20) })
+      expect(text).not.toContain('Next payment')
+      expect(text).toContain(`Renews / expires${day(inDays(20))}`)
+    }
+  })
+})
+
 describe('when Billing cannot load', () => {
   it('says so instead of showing a paying student the Free plan, and loads on retry', async () => {
     const api = mockApi({

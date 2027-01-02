@@ -349,7 +349,7 @@ export interface paths {
         get?: never;
         /**
          * Assign or update a subscription for a user — Admin only
-         * @description Sets the user's subscription to ACTIVE with the chosen plan. Provide either `durationMonths` (1, 3, 6, or 12) for a standard period, or a custom `endDate` (ISO datetime) for a non-standard deal. Existing subscriptions are overwritten. `currentPeriodStart` is always set to now. If FIB still charges the student for an earlier plan, that is stopped first.
+         * @description Sets the user's subscription to ACTIVE with the chosen plan. Provide either `durationMonths` (1, 3, 6, or 12) for a standard period, or a custom `endDate` (ISO datetime) for a non-standard deal. Existing subscriptions are overwritten. `currentPeriodStart` is always set to now. If FIB still charges the student for an earlier plan, that is stopped first. A paid plan also removes an unpaid FIB payment (QR code) the student left open.
          */
         put: {
             parameters: {
@@ -438,6 +438,15 @@ export interface paths {
                 };
                 /** @description User not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description The student just paid for a plan with FIB, and it is active now. Nothing was replaced; send the request again to replace it */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -8064,6 +8073,11 @@ export interface paths {
                                 paymentProvider?: "CASH" | "FIB" | "STRIPE" | null;
                                 /** @description True when the user has cancelled but still has paid time left. The plan stays active (and keeps its full limits) until currentPeriodEnd, then drops to FREE. There are no refunds, so clients should show "access until <currentPeriodEnd>" rather than offering to cancel again. */
                                 cancelAtPeriodEnd?: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description The day FIB charges again, or null when no charge is coming (Free, cash, cancelled). Earlier than currentPeriodEnd when days were carried over. Also null for up to an hour when FIB's date isn't known yet.
+                                 */
+                                nextChargeAt?: string | null;
                                 /** Format: date-time */
                                 updatedAt?: string;
                             };

@@ -16,9 +16,11 @@ student and its end date includes that day; a plan picked on the landing page is
 
 **API changes to know:** `PUT` / `DELETE /admin/users/:id/subscription` can answer **502**: FIB couldn't be told to
 stop charging, so nothing was changed (the dialog stays open to try again). A plan that renews with FIB keeps
-working up to 2 days after its end date while FIB confirms the charge.
+working up to 2 days after its end date while FIB confirms the charge. `PUT` can also answer **409**: the student
+just paid with FIB, so that plan is active now (send again to replace it). `GET /users/me/subscription` has
+`nextChargeAt`, the day FIB charges next; Billing shows it as "Next payment".
 
-**Still open:** the new Kurdish texts under `billing.loadError` need a native check.
+**Still open:** the new Kurdish texts under `billing.loadError`, `billing.current.nextPayment` and `.activeUntil` need a native check.
 
 ---
 

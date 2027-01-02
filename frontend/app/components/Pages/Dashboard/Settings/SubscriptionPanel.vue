@@ -29,6 +29,7 @@ const isActive      = computed(() => subStatus.value === 'ACTIVE')
 const isFibProvider = computed(() => props.subscription?.paymentProvider === 'FIB')
 const isCashProvider= computed(() => props.subscription?.paymentProvider === 'CASH')
 const periodEnd     = computed(() => props.subscription?.currentPeriodEnd ?? null)
+const nextCharge    = computed(() => props.subscription?.nextChargeAt ?? null)
 // Cancelled but still paid up — plan keeps working until periodEnd, no refund.
 const isCancelling  = computed(() => props.subscription?.cancelAtPeriodEnd === true)
 
@@ -288,10 +289,17 @@ const planBadgeStyle = computed(() => {
         <div class="flex items-center justify-between mb-4">
           <div>
             <AppText size="13" :uppercase="true" class-list="ltr:tracking-widest block" :style="`color:var(--text-subtle)`">
-              {{ t('current.renews') }}
+              {{ nextCharge ? t('current.nextPayment') : t('current.renews') }}
             </AppText>
             <AppText size="13" weight="semibold" :style="`color:var(--text-heading)`">
-              {{ date(periodEnd) }}
+              {{ date(nextCharge ?? periodEnd) }}
+            </AppText>
+            <!-- Days carried over from an earlier plan: it lasts longer than what FIB charges for -->
+            <AppText
+              v-if="nextCharge && date(nextCharge) !== date(periodEnd)"
+              size="13" class-list="block" :style="`color:var(--text-muted)`"
+            >
+              {{ t('current.activeUntil', { date: date(periodEnd) }) }}
             </AppText>
           </div>
           <div class="text-end">

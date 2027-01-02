@@ -846,6 +846,8 @@
       "active": "Active subscription",
       "none": "No active subscription",
       "renews": "Renews / expires",
+      "nextPayment": "Next payment",
+      "activeUntil": "Your plan is active until {date}",
       "provider": "Provider",
       "admin": "Admin (Cash)",
       "cancelledUntil": "Cancelled, active until {date}",

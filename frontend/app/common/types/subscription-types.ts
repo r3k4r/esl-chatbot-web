@@ -87,6 +87,8 @@ export interface UserSubscriptionDetail {
   plan: PlanId
   status: Subscription['status']
   currentPeriodEnd: string | null
+  /** The day FIB charges again; empty when no charge is coming. Carried-over days make currentPeriodEnd later. */
+  nextChargeAt?: string | null
   paymentProvider: Subscription['paymentProvider']
   externalSubscriptionId: string | null
   // Cancelled but still inside the paid period: the plan stays fully active until
