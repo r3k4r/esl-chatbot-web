@@ -12,6 +12,7 @@ useSeo({ title: 'Create your account', description: 'Create a free Tutelage AI a
 const authStore = useAuthStore()
 const router = useRouter()
 const { t } = useLocale()
+const { withRedirect } = useAuthRedirect()
 
 const formData = reactive<SignUpSchema>({
     username: '',
@@ -41,7 +42,7 @@ const handleSubmit = async () => {
     if (response.success) {
         sessionStorage.setItem('pendingEmail', formData.email)
         toast.success(t('auth.signup.created'))
-        router.push('/verify-email')
+        router.push(withRedirect('/verify-email'))
     } else {
         if (response.status === 429 && response.retryAfter) cooldown.start(response.retryAfter)
         serverError.value = response.message || t('auth.signup.failed')
@@ -55,7 +56,7 @@ const handleSubmit = async () => {
         :subtitle="t('auth.signup.subtitle')"
         :footer-text="t('auth.signup.haveAccount')"
         :footer-link-text="t('auth.common.signIn')"
-        footer-link-to="/signin"
+        :footer-link-to="withRedirect('/signin')"
     >
         <Form :schema="signUpSchema" :form-data="formData" @submit="handleSubmit" class="flex flex-col gap-5" novalidate>
             <template #default="{ errors }">

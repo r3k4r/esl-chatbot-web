@@ -10,6 +10,7 @@ withDefaults(defineProps<{
 
 const authStore = useAuthStore()
 const router = useRouter()
+const { afterAuth, withRedirect } = useAuthRedirect()
 const isLoading = ref(false)
 const isSdkReady = ref(false)
 const hiddenContainer = ref<HTMLDivElement | null>(null)
@@ -61,12 +62,12 @@ const handleCredential = async (idToken: string) => {
     if (response.data?.data?.needsRegistration) {
         sessionStorage.setItem('googleIdToken', idToken)
         sessionStorage.setItem('googleProfile', JSON.stringify(response.data.data.profile || {}))
-        router.push('/google-username')
+        router.push(withRedirect('/google-username'))
         return
     }
 
     toast.success('Welcome!')
-    router.push('/dashboard')
+    router.push(afterAuth.value)
 }
 
 const handleReaccept = async () => {
@@ -78,7 +79,7 @@ const handleReaccept = async () => {
     if (response.success) {
         reacceptOpen.value = false
         pendingIdToken.value = ''
-        router.push('/dashboard')
+        router.push(afterAuth.value)
         return
     }
 

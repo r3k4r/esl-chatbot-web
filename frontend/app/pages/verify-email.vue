@@ -11,6 +11,7 @@ useSeo({ title: 'Verify your email', noindex: true })
 const authStore = useAuthStore()
 const router = useRouter()
 const { t } = useLocale()
+const { afterAuth, withRedirect } = useAuthRedirect()
 
 const email = ref('')
 const otp = ref('')
@@ -68,7 +69,7 @@ const handleSubmit = async () => {
         // verifyEmail() persisted the returned tokens — the user is now logged in.
         sessionStorage.removeItem('pendingEmail')
         isDone.value = true
-        redirectTimer = setTimeout(() => router.push('/dashboard'), 2500)
+        redirectTimer = setTimeout(() => router.push(afterAuth.value), 2500)
     } else {
         otpError.value = response.message || t('auth.verifyEmail.invalidCode')
     }
@@ -129,7 +130,7 @@ const handleResend = async () => {
         :subtitle="needsEmail ? t('auth.verifyEmail.subtitleNoEmail') : t('auth.verifyEmail.subtitle', { email: maskedEmail })"
         :footer-text="t('auth.verifyEmail.alreadyVerified')"
         :footer-link-text="t('auth.common.signIn')"
-        footer-link-to="/signin"
+        :footer-link-to="withRedirect('/signin')"
     >
         <div class="flex flex-col gap-5">
             <FormInput

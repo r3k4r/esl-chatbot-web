@@ -18,6 +18,7 @@ type GoogleProfile = {
 const authStore = useAuthStore()
 const router = useRouter()
 const { t } = useLocale()
+const { afterAuth, withRedirect } = useAuthRedirect()
 
 const formData = reactive<GoogleUsernameSchema>({
     username: '',
@@ -36,7 +37,7 @@ const usernameTaken = computed(() => usernameStatus.value === 'taken' ? 'auth.si
 onMounted(() => {
     const savedToken = sessionStorage.getItem('googleIdToken')
     if (!savedToken) {
-        router.replace('/signin')
+        router.replace(withRedirect('/signin'))
         return
     }
     idToken.value = savedToken
@@ -56,7 +57,7 @@ const handleSubmit = async () => {
         sessionStorage.removeItem('googleIdToken')
         sessionStorage.removeItem('googleProfile')
         toast.success(t('auth.googleUsername.welcome'))
-        router.push('/dashboard')
+        router.push(afterAuth.value)
     } else {
         serverError.value = response.message || t('auth.googleUsername.failed')
     }
@@ -69,7 +70,7 @@ const handleSubmit = async () => {
         :subtitle="profile.email ? t('auth.googleUsername.subtitle', { email: profile.email }) : t('auth.googleUsername.subtitleNoEmail')"
         :footer-text="t('auth.common.changedMind')"
         :footer-link-text="t('auth.common.backToSignIn')"
-        footer-link-to="/signin"
+        :footer-link-to="withRedirect('/signin')"
     >
         <Form :schema="googleUsernameSchema" :form-data="formData" @submit="handleSubmit" class="flex flex-col gap-5" novalidate>
             <template #default="{ errors }">
