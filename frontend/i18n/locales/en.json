@@ -958,6 +958,12 @@
       "done": "Done",
       "close": "Close"
     },
+    "loadError": {
+      "plan": "We couldn't load your plan",
+      "payments": "We couldn't load your payments",
+      "text": "Your plan and payments are safe. This is usually a brief connection problem, so try again in a moment.",
+      "retry": "Try again"
+    },
     "history": {
       "title": "Payment history",
       "subtitle": "Every payment you've started, and what happened to it",

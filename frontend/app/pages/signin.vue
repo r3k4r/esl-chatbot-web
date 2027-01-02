@@ -12,6 +12,7 @@ useSeo({ title: 'Sign in', description: 'Sign in to Tutelage AI and keep practis
 const authStore = useAuthStore()
 const router = useRouter()
 const { t } = useLocale()
+const { afterAuth, withRedirect } = useAuthRedirect()
 
 const formData = reactive<SignInSchema>({
     username: '',
@@ -30,7 +31,7 @@ const handleSubmit = async () => {
     const response = await authStore.signIn(formData)
 
     if (response.success) {
-        router.push('/dashboard')
+        router.push(afterAuth.value)
         return
     }
 
@@ -47,7 +48,7 @@ const handleSubmit = async () => {
         if (formData.username.includes('@')) {
             sessionStorage.setItem('pendingEmail', formData.username)
         }
-        router.push('/verify-email')
+        router.push(withRedirect('/verify-email'))
         return
     }
 
@@ -66,7 +67,7 @@ const handleReaccept = async () => {
 
     if (response.success) {
         reacceptOpen.value = false
-        router.push('/dashboard')
+        router.push(afterAuth.value)
         return
     }
 
@@ -86,7 +87,7 @@ const handleReacceptClose = () => {
         :subtitle="t('auth.signin.subtitle')"
         :footer-text="t('auth.signin.noAccount')"
         :footer-link-text="t('auth.signin.createOne')"
-        footer-link-to="/signup"
+        :footer-link-to="withRedirect('/signup')"
     >
         <Form :schema="signInSchema" :form-data="formData" @submit="handleSubmit" class="flex flex-col gap-5" novalidate>
             <template #default="{ errors }">

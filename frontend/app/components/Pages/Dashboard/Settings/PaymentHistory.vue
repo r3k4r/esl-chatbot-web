@@ -8,12 +8,17 @@ const { t, planName, interval, money, date } = useBillingText()
 
 const payments = ref<FibPaymentRecord[]>([])
 const loading = ref(true)
+const failed = ref(false)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
   const res = await listFibPayments()
+  failed.value = !res.success
   payments.value = res.success ? ((res.data as any)?.data ?? []) : []
   loading.value = false
-})
+}
+
+onMounted(load)
 
 // What actually happened to the user's money, in their words. Order matters: the
 // "we don't know yet" states must be caught before the definitive ones, because FIB
@@ -63,6 +68,23 @@ const isUnresolved = (p: FibPaymentRecord) => !p.wasCharged && p.awaitingConfirm
     <div v-if="loading" class="space-y-2">
       <UiSkeleton v-for="i in 3" :key="i" class="h-14 w-full rounded-xl" />
     </div>
+
+    <!-- Not "No payments yet": someone who paid would think their money is lost -->
+    <UiEmpty v-else-if="failed" role="alert">
+      <UiEmptyMedia>
+        <AppIconsax name="Receipt2" color="var(--color-text-subtle)" :size="28" />
+      </UiEmptyMedia>
+      <UiEmptyContent>
+        <UiEmptyTitle>{{ t('loadError.payments') }}</UiEmptyTitle>
+        <UiEmptyDescription>{{ t('loadError.text') }}</UiEmptyDescription>
+        <AppButton
+          variant="secondary" size="38" radius="8"
+          icon="Refresh" :icon-config="{ color: 'currentColor', size: 16 }"
+          :text="t('loadError.retry')"
+          @click="load"
+        />
+      </UiEmptyContent>
+    </UiEmpty>
 
     <UiEmpty v-else-if="payments.length === 0">
       <UiEmptyMedia>

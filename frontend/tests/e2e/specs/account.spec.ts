@@ -29,6 +29,23 @@ test.describe('admin: user management', () => {
     await page.getByText('Yuki Tanaka').first().click()
     await expect(page).toHaveURL(/\/dashboard\/users\/u-free$/)
   })
+
+  test('keeps the assign dialog open when FIB could not be stopped, and closes it once it worked', async ({ page, mockApi }) => {
+    const message = "FIB could not be reached to stop this student's automatic payments, so nothing was changed."
+    await visit(page, '/dashboard/users')
+    await page.getByRole('row', { name: /Yuki Tanaka/ }).getByRole('button', { name: 'User actions' }).click()
+    await page.getByRole('menuitem', { name: 'Assign subscription' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Assign subscription' })
+
+    await mockApi('PUT', '/admin/users/u-free/subscription', { status: 502, body: { success: false, message } })
+    await dialog.getByRole('button', { name: 'Assign plan' }).click()
+    await expect(page.getByText(message)).toBeVisible()
+    await expect(dialog).toBeVisible()
+
+    await mockApi('PUT', '/admin/users/u-free/subscription', { status: 200 })
+    await dialog.getByRole('button', { name: 'Assign plan' }).click()
+    await expect(dialog).toBeHidden()
+  })
 })
 
 test.describe('profile', () => {

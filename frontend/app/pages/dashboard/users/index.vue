@@ -158,8 +158,10 @@ function onAssignSubscription(user: AdminUserItem) {
 async function onSaveSubscription(input: AssignSubscriptionInput) {
   if (!assignTargetId.value) return
   assignSaving.value = true
-  await assignSubscription(assignTargetId.value, input)
+  const res = await assignSubscription(assignTargetId.value, input)
   assignSaving.value = false
+  // Nothing was changed (e.g. FIB could not be reached): keep the dialog open to try again.
+  if (!res.success) return
   assignOpen.value = false
   load()
 }
@@ -172,8 +174,9 @@ function onCancelSubscription(user: AdminUserItem) {
 async function confirmCancel() {
   if (!cancelTarget.value) return
   cancelSaving.value = true
-  await cancelSubscription(cancelTarget.value.id)
+  const res = await cancelSubscription(cancelTarget.value.id)
   cancelSaving.value = false
+  if (!res.success) return
   cancelOpen.value = false
   load()
 }

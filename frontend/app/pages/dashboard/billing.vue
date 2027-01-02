@@ -8,14 +8,16 @@ const { getMySubscription } = useSubscription()
 const { t, dir, htmlLang } = useBillingText()
 
 const loading = ref(true)
+const failed = ref(false)
 const subscription = ref<UserSubscriptionDetail | null>(null)
 
 async function fetchSub() {
   loading.value = true
   const res = await getMySubscription()
-  if (res.success && res.data) {
-    subscription.value = (res.data as any).data ?? (res.data as any)
-  }
+  // Only a real "no subscription" means Free. Anything else is unknown, and showing Free then
+  // makes someone who paid think their plan is gone, and buy it again.
+  failed.value = !res.success && res.status !== 404
+  subscription.value = res.success && res.data ? ((res.data as any).data ?? (res.data as any)) : null
   loading.value = false
 }
 
@@ -40,6 +42,13 @@ onMounted(fetchSub)
         </div>
         <UiSkeleton class="h-96 rounded-xl" />
       </template>
+      <BlockLoadError
+        v-else-if="failed"
+        :title="t('loadError.plan')"
+        :description="t('loadError.text')"
+        :retry-text="t('loadError.retry')"
+        @retry="fetchSub"
+      />
       <PagesDashboardSettingsSubscriptionPanel v-else :subscription="subscription" @refreshed="fetchSub">
         <template #beside>
           <PagesDashboardSettingsPlanComparison />

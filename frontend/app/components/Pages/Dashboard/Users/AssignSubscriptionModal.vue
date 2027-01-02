@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAdmin } from '~/composables/useAdmin'
+import { endOfDay, localDay } from '~/lib/dates'
 import type { AdminUserItem, AssignSubscriptionInput, PlanId, IntervalMonths, PaymentProvider } from '~/common/types/admin-types'
 
 const props = defineProps<{
@@ -30,6 +31,9 @@ watch([endDate, durationMode], () => { endDateError.value = '' })
 watch(() => props.open, async (v) => {
   if (!v || !props.userId) return
   user.value = null
+  // The dialog stays mounted for every student: start fresh, not from the last one's choices.
+  paymentProvider.value = 'CASH'
+  durationMode.value = 'months'
   loadingUser.value = true
   const res = await getUser(props.userId)
   if (res.success && res.data?.data) {
@@ -41,7 +45,7 @@ watch(() => props.open, async (v) => {
     if (end) {
       const months = Math.max(1, Math.round((new Date(end).getTime() - Date.now()) / (30 * 24 * 3600 * 1000)))
       durationMonths.value = months >= 12 ? '12' : months >= 6 ? '6' : months >= 3 ? '3' : '1'
-      endDate.value = new Date(end).toISOString().slice(0, 10)
+      endDate.value = localDay(end)
     } else {
       durationMonths.value = '3'
       endDate.value = ''
@@ -67,8 +71,9 @@ function submit() {
     if (durationMode.value === 'date') {
       // "End date" chosen: it must be set and in the future — never fall back to months silently.
       if (!endDate.value) { endDateError.value = 'Pick an end date.'; return }
-      if (new Date(endDate.value) <= new Date()) { endDateError.value = 'The end date must be in the future.'; return }
-      input.endDate = new Date(endDate.value).toISOString()
+      const end = endOfDay(endDate.value)
+      if (end <= new Date()) { endDateError.value = 'The end date must be in the future.'; return }
+      input.endDate = end.toISOString()
     } else {
       input.durationMonths = Number(durationMonths.value) as IntervalMonths
     }
@@ -207,7 +212,7 @@ function submit() {
           text="Assign plan"
           class="flex-1"
           :loading="saving"
-          :disabled="loadingUser"
+          :disabled="loadingUser || !user"
           @click="submit"
         />
       </UiDialogFooter>

@@ -349,7 +349,7 @@ export interface paths {
         get?: never;
         /**
          * Assign or update a subscription for a user — Admin only
-         * @description Sets the user's subscription to ACTIVE with the chosen plan. Provide either `durationMonths` (1, 3, 6, or 12) for a standard period, or a custom `endDate` (ISO datetime) for a non-standard deal. Existing subscriptions are overwritten. `currentPeriodStart` is always set to now.
+         * @description Sets the user's subscription to ACTIVE with the chosen plan. Provide either `durationMonths` (1, 3, 6, or 12) for a standard period, or a custom `endDate` (ISO datetime) for a non-standard deal. Existing subscriptions are overwritten. `currentPeriodStart` is always set to now. If FIB still charges the student for an earlier plan, that is stopped first.
          */
         put: {
             parameters: {
@@ -380,7 +380,7 @@ export interface paths {
                          */
                         endDate?: string;
                         /**
-                         * @description Payment method used. Defaults to CASH (admin manual assignment for institute cash payments).
+                         * @description Payment method used. Defaults to CASH (admin manual assignment for institute cash payments). Ignored for FREE, which has none.
                          * @enum {string}
                          */
                         paymentProvider?: "CASH" | "FIB" | "STRIPE";
@@ -454,12 +454,21 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description FIB could not be reached to stop the student's automatic payments — nothing was changed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
             };
         };
         post?: never;
         /**
          * Cancel a user's subscription — Admin only
-         * @description Downgrades the user to FREE — ACTIVE (AI at FREE limits) if their email is verified, otherwise INACTIVE until they verify. To block all access, use PATCH /admin/users/:id with isActive=false instead.
+         * @description Downgrades the user to FREE — ACTIVE (AI at FREE limits) if their email is verified, otherwise INACTIVE until they verify. FIB's automatic payments are stopped first. To block all access, use PATCH /admin/users/:id with isActive=false instead.
          */
         delete: {
             parameters: {
@@ -509,6 +518,15 @@ export interface paths {
                 };
                 /** @description User not found or has no subscription */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FIB could not be reached to stop the student's automatic payments — nothing was changed */
+                502: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -4828,10 +4846,9 @@ export interface paths {
          *     **STT:** Deepgram Nova-3 on every plan (`DEEPGRAM_API_KEY`). `pronunciation` is `null` here:
          *     pronunciation scores come from Voice Lab live calls (GOLD + PREMIUM) only.
          *
-         *     **TTS routing by plan:**
+         *     **TTS routing:**
          *     - Dev → Edge TTS (no key)
-         *     - FREE + GOLD → Azure Neural TTS (`AZURE_SPEECH_KEY`)
-         *     - PREMIUM → OpenAI TTS-1-HD (`OPENAI_API_KEY`)
+         *     - Production, every plan → Azure Neural TTS (`AZURE_SPEECH_KEY`), then Deepgram Aura-2
          *
          *     **Accepted audio formats:**
          *     - `audio/webm` — Chrome, Edge, Firefox (default MediaRecorder output)
@@ -6373,7 +6390,7 @@ export interface paths {
         post?: never;
         /**
          * Cancel the caller's current FIB subscription (no id required)
-         * @description Resolves the subscription server-side, so a stale `externalSubscriptionId` can never leave a user unable to cancel. Prefers a live ACTIVE/TRIAL subscription over an unpaid DRAFT. Cancelling a paid plan keeps access until `currentPeriodEnd` (no refunds); cancelling an unpaid DRAFT just discards it, and re-checks with FIB first so a payment in flight is never thrown away.
+         * @description Resolves the subscription server-side, so a stale `externalSubscriptionId` can never leave a user unable to cancel. Stops every live ACTIVE/TRIAL subscription; an unpaid DRAFT only when none is live. Cancelling a paid plan keeps access until `currentPeriodEnd` (no refunds); cancelling an unpaid DRAFT just discards it, and re-checks with FIB first so a payment in flight is never thrown away.
          */
         delete: {
             parameters: {
@@ -7770,7 +7787,7 @@ export interface paths {
                                         lastPracticeAt?: string | null;
                                     }[];
                                     inactiveCount?: number;
-                                    /** @description Goals this tutor gave whose target is reached or whose date has passed */
+                                    /** @description Goals this tutor gave that are past their date (first) or reached; at most 6 */
                                     goals?: {
                                         /** Format: uuid */
                                         goalId?: string;
@@ -7783,6 +7800,8 @@ export interface paths {
                                         progress?: number;
                                         reached?: boolean;
                                     }[];
+                                    /** @description How many goals there are to check, including the ones past the first 6 */
+                                    goalsCount?: number;
                                 };
                                 classes?: {
                                     /** Format: uuid */

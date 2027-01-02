@@ -12,11 +12,14 @@ withDefaults(defineProps<{
   /** The server's reason, shown small under the description. */
   detail?: string | null
   retrying?: boolean
+  /** For pages that aren't in English. */
+  retryText?: string
 }>(), {
   title: "We couldn't load this page",
   description: 'Your progress is safe. This is usually a brief connection problem, so give it another try in a moment.',
   detail: null,
   retrying: false,
+  retryText: 'Try again',
 })
 
 const emit = defineEmits<{ retry: [] }>()
@@ -93,7 +96,7 @@ const emit = defineEmits<{ retry: [] }>()
         radius="8"
         icon="Refresh"
         :icon-config="{ color: 'white', size: 18 }"
-        text="Try again"
+        :text="retryText"
         :loading="retrying"
         class-list="mt-3 px-6 text-[15px]"
         @click="emit('retry')"

@@ -138,6 +138,43 @@ test.describe('Sign up', () => {
     await expect(page).toHaveURL(/\/verify-email$/)
     expect(await page.evaluate(() => sessionStorage.getItem('pendingEmail'))).toBe('new@tutelage.test')
   })
+
+  test('brings a new student to the plan they picked on the landing page', async ({ page }) => {
+    await visit(page, '/')
+    await page.locator('#pricing article').nth(2).getByRole('link').click()
+    await expect(page).toHaveURL(/\/signup\?redirect=/)
+    await fillValid(page)
+    await page.locator('#acceptAgreement').click()
+    await page.getByRole('button', { name: 'Create account' }).click()
+
+    await expect(page).toHaveURL(/\/verify-email\?redirect=/)
+    await typeOtp(page, '123456')
+    await page.getByRole('button', { name: 'Verify email' }).click()
+    await expect(page).toHaveURL(/\/dashboard\/billing\?plan=PREMIUM$/, { timeout: 10_000 })
+    await expect(page.getByRole('button', { name: 'Subscribe to Premium' })).toBeVisible()
+  })
+})
+
+test.describe('Signing in on the way to another page', () => {
+  async function signInFrom(page: Page, url: string) {
+    await visit(page, url)
+    await page.getByLabel('Username').fill('student_ali')
+    await page.locator('#password').fill(PASSWORD)
+    await page.getByRole('button', { name: 'Sign in' }).click()
+  }
+
+  test('continues to that page, also after switching from sign up', async ({ page }) => {
+    await visit(page, '/signup?redirect=/dashboard/billing?plan=GOLD')
+    await page.getByRole('link', { name: 'Sign in' }).last().click()
+    await expect(page).toHaveURL(/\/signin\?redirect=/)
+    await signInFrom(page, page.url())
+    await expect(page).toHaveURL(/\/dashboard\/billing\?plan=GOLD$/)
+  })
+
+  test('never leaves this site', async ({ page }) => {
+    await signInFrom(page, '/signin?redirect=//evil.example')
+    await expect(page).toHaveURL(/\/\/localhost:\d+\/dashboard$/)
+  })
 })
 
 test.describe('Email verification', () => {

@@ -8,6 +8,20 @@ When Aland adds a new backend API, he notes it here so Rekar knows what to wire 
 
 ---
 
+### ✅ Payments and subscriptions audit (2027-01-02, Aland via Claude)
+Frontend fixes, all done here: Billing and payment history say when they couldn't load instead of showing
+"Free" / "No payments yet"; Free and ended cash plans can buy again; the assign dialog starts on Cash for every
+student and its end date includes that day; a plan picked on the landing page is waiting on Billing after sign-up
+(`useAuthRedirect`, `?redirect=`).
+
+**API changes to know:** `PUT` / `DELETE /admin/users/:id/subscription` can answer **502**: FIB couldn't be told to
+stop charging, so nothing was changed (the dialog stays open to try again). A plan that renews with FIB keeps
+working up to 2 days after its end date while FIB confirms the charge.
+
+**Still open:** the new Kurdish texts under `billing.loadError` need a native check.
+
+---
+
 ### ✅ Owner feedback, part two (merged 2026-12-28)
 Aland and Rekar both did these points. Rekar's version is the one in use: "Get Started" on the landing page, the
 503 page with "Try again" when the server doesn't answer, the medals at the top of Goals, Billing at the bottom of
